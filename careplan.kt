@@ -1,72 +1,118 @@
 package domain.care
 
-import java.time.Duration
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.UUID
 
-enum class CareActivityType {
-    HEALTH_ASSESSMENT,
-    FEEDING,
-    MEDICATION,
-    ENCLOSURE_CLEANING,
-    EXERCISE,
-    REHABILITATION,
-    FOLLOW_UP_ASSESSMENT,
-    OTHER
-}
+data class ResourceAllocation(
+    val staffIds: Set<UUID> = emptySet(),
+    val equipmentIds: Set<UUID> = emptySet(),
+    val facilityId: UUID? = null
+)
 
-enum class CareActivityStatus {
-    UNSCHEDULED,
-    SCHEDULED,
-    IN_PROGRESS,
-    COMPLETED,
-    CANCELLED
-}
-
-data class TimeWindow(
-    val earliestStart: LocalDateTime,
-    val latestFinish: LocalDateTime
+data class ScheduledCareActivity(
+    val activity: CareActivity,
+    val startTime: LocalDateTime,
+    val allocation: ResourceAllocation
 ) {
+    val endTime: LocalDateTime
+        get() = startTime.plus(activity.duration)
+
     init {
-        require(latestFinish.isAfter(earliestStart)) {
-            "Latest finish must be strictly after earliest start."
+        require(activity.permittedWindow.canContain(startTime, activity.duration)) {
+            "Scheduled activity must fit inside its permitted time window."
         }
     }
 
-    fun canContain(start: LocalDateTime, duration: Duration): Boolean {
-        val finish = start.plus(duration)
-        return !start.isBefore(earliestStart) && !finish.isAfter(latestFinish)
+    fun overlaps(other: ScheduledCareActivity): Boolean =
+        startTime < other.endTime && other.startTime < endTime
+
+    fun hasResourceConflict(other: ScheduledCareActivity): Boolean {
+        if (!overlaps(other)) return false
+
+        val staffConflict = allocation.staffIds.intersect(other.allocation.staffIds).isNotEmpty()
+        val equipmentConflict = allocation.equipmentIds.intersect(other.allocation.equipmentIds).isNotEmpty()
+        val facilityConflict = allocation.facilityId != null && allocation.facilityId == other.allocation.facilityId
+
+        return staffConflict || equipmentConflict || facilityConflict
     }
 }
 
-data class CareActivity(
+enum class CarePlanStatus {
+    DRAFT, GENERATED, APPROVED, ACTIVE, COMPLETED, CANCELLED
+}
+
+class CarePlan(
     val id: UUID = UUID.randomUUID(),
-    val animalId: UUID,
-    val name: String,
-    val type: CareActivityType,
-    val duration: Duration,
-    val permittedWindow: TimeWindow,
-    val resourceRequirements: List<ResourceRequirement> = emptyList(),
-    val prerequisiteActivityIds: Set<UUID> = emptySet(),
-    val notes: String = "",
-    val status: CareActivityStatus = CareActivityStatus.UNSCHEDULED
+    val planDate: LocalDate,
+    val animalIds: Set<UUID>,
+    initialActivities: List<ScheduledCareActivity> = emptyList(),
+    var status: CarePlanStatus = CarePlanStatus.DRAFT
 ) {
+    private val mutableActivities = initialActivities.toMutableList()
+
+    val activities: List<ScheduledCareActivity>
+        get() = mutableActivities.sortedBy { it.startTime }.toList()
+
     init {
-        require(name.isNotBlank()) { "Activity name cannot be blank." }
-        require(!duration.isZero && !duration.isNegative) { "Activity duration must be positive." }
-        require(id !in prerequisiteActivityIds) { "An activity cannot depend on itself." }
-        require(resourceRequirements.all { it.isValid() }) { "All resource requirements must be valid." }
+        require(animalIds.isNotEmpty()) { "A care plan must contain at least one animal." }
+        val errors = validate()
+        require(errors.isEmpty()) { "Initial care plan validation failed: ${errors.joinToString("; ")}" }
     }
 
-    fun changeStatus(newStatus: CareActivityStatus): CareActivity {
-        val isLegal = when (this.status) {
-            CareActivityStatus.UNSCHEDULED -> newStatus == CareActivityStatus.SCHEDULED || newStatus == CareActivityStatus.CANCELLED
-            CareActivityStatus.SCHEDULED -> newStatus == CareActivityStatus.IN_PROGRESS || newStatus == CareActivityStatus.CANCELLED || newStatus == CareActivityStatus.UNSCHEDULED
-            CareActivityStatus.IN_PROGRESS -> newStatus == CareActivityStatus.COMPLETED || newStatus == CareActivityStatus.CANCELLED
-            CareActivityStatus.COMPLETED, CareActivityStatus.CANCELLED -> false
+    fun addActivity(candidate: ScheduledCareActivity) {
+        require(candidate.activity.animalId in animalIds) { "Activity animal does not belong to this care plan." }
+        require(mutableActivities.none { it.activity.id == candidate.activity.id }) { "Duplicate activity ID found." }
+        require(mutableActivities.none { it.hasResourceConflict(candidate) }) { "Resource conflict detected for candidate activity." }
+
+        for (prereqId in candidate.activity.prerequisiteActivityIds) {
+            val prereq = mutableActivities.find { it.activity.id == prereqId }
+            requireNotNull(prereq) { "Prerequisite activity $prereqId not found in plan." }
+            require(!candidate.startTime.isBefore(prereq.endTime)) { "Dependent activity starts before prerequisite finishes." }
         }
-        require(isLegal) { "Illegal status transition from ${this.status} to $newStatus." }
-        return copy(status = newStatus)
+
+        mutableActivities.add(candidate)
+    }
+
+    fun removeActivity(activityId: UUID): Boolean {
+        require(status == CarePlanStatus.DRAFT || status == CarePlanStatus.GENERATED) {
+            "Cannot remove activities from a plan with status $status."
+        }
+        val hasDependents = mutableActivities.any { activityId in it.activity.prerequisiteActivityIds }
+        require(!hasDependents) { "Cannot remove activity; other tasks depend on it." }
+
+        return mutableActivities.removeIf { it.activity.id == activityId }
+    }
+
+    fun validate(): List<String> {
+        val errors = mutableListOf<String>()
+        val activityMap = mutableActivities.associateBy { it.activity.id }
+
+        if (mutableActivities.size != activityMap.size) {
+            errors.add("Duplicate activity IDs exist in the plan.")
+        }
+
+        for (i in mutableActivities.indices) {
+            for (j in i + 1 until mutableActivities.size) {
+                if (mutableActivities[i].hasResourceConflict(mutableActivities[j])) {
+                    errors.add("Resource conflict between '${mutableActivities[i].activity.name}' and '${mutableActivities[j].activity.name}'.")
+                }
+            }
+        }
+
+        for (act in mutableActivities) {
+            if (act.activity.animalId !in animalIds) {
+                errors.add("Activity '${act.activity.name}' belongs to an unassigned animal.")
+            }
+            for (prereqId in act.activity.prerequisiteActivityIds) {
+                val prereq = activityMap[prereqId]
+                if (prereq == null) {
+                    errors.add("Missing prerequisite activity ID $prereqId for '${act.activity.name}'.")
+                } else if (act.startTime.isBefore(prereq.endTime)) {
+                    errors.add("Activity '${act.activity.name}' starts before prerequisite '${prereq.activity.name}' finishes.")
+                }
+            }
+        }
+        return errors
     }
 }
-
