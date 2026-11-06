@@ -29,15 +29,13 @@ data class TimeWindow(
 ) {
     init {
         require(latestFinish.isAfter(earliestStart)) {
-            "Latest finish must be after earliest start"
+            "Latest finish must be strictly after earliest start."
         }
     }
 
     fun canContain(start: LocalDateTime, duration: Duration): Boolean {
-        // TODO:
-        // Calculate the finish time and check that the entire activity fits
-        // between earliestStart and latestFinish.
-        return TODO("Implement time-window check")
+        val finish = start.plus(duration)
+        return !start.isBefore(earliestStart) && !finish.isAfter(latestFinish)
     }
 }
 
@@ -54,22 +52,20 @@ data class CareActivity(
     val status: CareActivityStatus = CareActivityStatus.UNSCHEDULED
 ) {
     init {
-        require(name.isNotBlank()) { "Activity name cannot be blank" }
-        require(!duration.isZero && !duration.isNegative) {
-            "Activity duration must be positive"
-        }
-        require(id !in prerequisiteActivityIds) {
-            "An activity cannot depend on itself"
-        }
-        require(resourceRequirements.all(ResourceRequirement::isValid)) {
-            "Every resource requirement must be valid"
-        }
+        require(name.isNotBlank()) { "Activity name cannot be blank." }
+        require(!duration.isZero && !duration.isNegative) { "Activity duration must be positive." }
+        require(id !in prerequisiteActivityIds) { "An activity cannot depend on itself." }
+        require(resourceRequirements.all { it.isValid() }) { "All resource requirements must be valid." }
     }
 
     fun changeStatus(newStatus: CareActivityStatus): CareActivity {
-        // TODO:
-        // Decide which status transitions are legal.
-        // For example, COMPLETED should probably not return to IN_PROGRESS.
-        return TODO("Implement legal status transitions")
+        val isLegal = when (this.status) {
+            CareActivityStatus.UNSCHEDULED -> newStatus == CareActivityStatus.SCHEDULED || newStatus == CareActivityStatus.CANCELLED
+            CareActivityStatus.SCHEDULED -> newStatus == CareActivityStatus.IN_PROGRESS || newStatus == CareActivityStatus.CANCELLED || newStatus == CareActivityStatus.UNSCHEDULED
+            CareActivityStatus.IN_PROGRESS -> newStatus == CareActivityStatus.COMPLETED || newStatus == CareActivityStatus.CANCELLED
+            CareActivityStatus.COMPLETED, CareActivityStatus.CANCELLED -> false
+        }
+        require(isLegal) { "Illegal status transition from ${this.status} to $newStatus." }
+        return copy(status = newStatus)
     }
 }
