@@ -17,6 +17,7 @@ class MainWindow {
     private val carePlanButton = JButton("Care Plans")
     private val careActivityButton = JButton("Care Activities")
     private val resourceRequirementButton = JButton("Resource Requirements")
+    private val careRequirementButton = JButton("Care Requirements")
 
 
 
@@ -32,6 +33,7 @@ class MainWindow {
         navigationPanel.add(carePlanButton)
         navigationPanel.add(careActivityButton)
         navigationPanel.add(resourceRequirementButton)
+        navigationPanel.add(careRequirementButton)
 
         contentPanel.layout = BorderLayout()
 
@@ -79,6 +81,17 @@ class MainWindow {
             contentPanel.repaint()
         }
 
+        careRequirementButton.addActionListener {
+            contentPanel.removeAll()
+            val CareRequirementPanel = CareRequirementPanel()
+            contentPanel.add(
+                CareRequirementPanel.getPanel(),
+                BorderLayout.CENTER
+            )
+            contentPanel.revalidate()
+            contentPanel.repaint()
+        }
+
         facilitiesButton.addActionListener {
             contentPanel.removeAll()
             val facilityPanel = FacilityPanel()
@@ -102,11 +115,18 @@ class MainWindow {
             contentPanel.repaint()
         }
 
-        staffButton.addActionListener {
-            showPage("Staff")
-        }
         allocationsButton.addActionListener {
             showPage("Resource Allocations")
+        }
+        staffButton.addActionListener {
+            contentPanel.removeAll()
+            val StaffPanel = StaffPanel()
+            contentPanel.add(
+                StaffPanel.getPanel(),
+                BorderLayout.CENTER
+            )
+            contentPanel.revalidate()
+            contentPanel.repaint()
         }
 
         careActivityButton.addActionListener {
