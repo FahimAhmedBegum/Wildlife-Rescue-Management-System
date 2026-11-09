@@ -1,6 +1,7 @@
 
 import java.time.Duration
 import java.time.LocalDateTime
+import java.util.UUID
 
 enum class CareActivityType {
     HEALTH_ASSESSMENT,
@@ -40,7 +41,7 @@ data class TimeWindow(
 }
 
 data class CareActivity(
-    val id: String,
+    val id: String = UUID.randomUUID().toString(),
     val animalId: String,
     val name: String,
     val type: CareActivityType,
