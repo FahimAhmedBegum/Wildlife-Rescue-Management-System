@@ -2,6 +2,7 @@
 import javax.swing.*
 import javax.swing.table.DefaultTableModel
 import java.awt.*
+import java.util.UUID
 
 class EquipmentPanel {
 
@@ -11,6 +12,7 @@ class EquipmentPanel {
 
     private val tableModel = DefaultTableModel(
         arrayOf(
+            "Equipment ID",
             "Equipment Type",
             "Quantity",
             "Location",
@@ -24,11 +26,6 @@ class EquipmentPanel {
     private val addButton = JButton("Add Equipment")
     private val editButton = JButton("Edit Equipment")
     private val deleteButton = JButton("Delete Equipment")
-
-    private val availabilityOptions = arrayOf(
-        "Available",
-        "Unavailable"
-    )
 
     private fun setupTable() {
         panel.layout = BorderLayout()
@@ -58,7 +55,10 @@ class EquipmentPanel {
         val typeField = JTextField()
         val quantityField = JTextField()
         val locationField = JTextField()
-        val availabilityField = JComboBox(availabilityOptions)
+
+        val availabilityBox = JComboBox(
+            arrayOf("Available", "Unavailable")
+        )
 
         formPanel.add(JLabel("Equipment Type:"))
         formPanel.add(typeField)
@@ -70,10 +70,12 @@ class EquipmentPanel {
         formPanel.add(locationField)
 
         formPanel.add(JLabel("Availability:"))
-        formPanel.add(availabilityField)
+        formPanel.add(availabilityBox)
 
         val result = JOptionPane.showConfirmDialog(
-            panel, formPanel, "Add New Equipment",
+            panel,
+            formPanel,
+            "Add New Equipment",
             JOptionPane.OK_CANCEL_OPTION,
             JOptionPane.PLAIN_MESSAGE
         )
@@ -83,12 +85,16 @@ class EquipmentPanel {
         val type = typeField.text.trim()
         val quantity = quantityField.text.trim().toIntOrNull()
         val location = locationField.text.trim()
-        val availability = availabilityField.selectedItem == "Available"
+        val availability = availabilityBox.selectedItem == "Available"
 
         if (!validateEquipment(type, quantity, location)) return
 
         val equipment = Equipment(
-            type, quantity!!, location, availability
+            UUID.randomUUID().toString(),
+            type,
+            quantity!!,
+            location,
+            availability
         )
 
         equipmentList.add(equipment)
@@ -113,9 +119,12 @@ class EquipmentPanel {
         val typeField = JTextField(equipment.equipmentType)
         val quantityField = JTextField(equipment.quantity.toString())
         val locationField = JTextField(equipment.location)
-        val availabilityField = JComboBox(availabilityOptions)
 
-        availabilityField.selectedItem =
+        val availabilityBox = JComboBox(
+            arrayOf("Available", "Unavailable")
+        )
+
+        availabilityBox.selectedItem =
             if (equipment.availability) "Available" else "Unavailable"
 
         formPanel.add(JLabel("Equipment Type:"))
@@ -128,10 +137,12 @@ class EquipmentPanel {
         formPanel.add(locationField)
 
         formPanel.add(JLabel("Availability:"))
-        formPanel.add(availabilityField)
+        formPanel.add(availabilityBox)
 
         val result = JOptionPane.showConfirmDialog(
-            panel, formPanel, "Edit Equipment",
+            panel,
+            formPanel,
+            "Edit Equipment",
             JOptionPane.OK_CANCEL_OPTION,
             JOptionPane.PLAIN_MESSAGE
         )
@@ -141,12 +152,16 @@ class EquipmentPanel {
         val type = typeField.text.trim()
         val quantity = quantityField.text.trim().toIntOrNull()
         val location = locationField.text.trim()
-        val availability = availabilityField.selectedItem == "Available"
+        val availability = availabilityBox.selectedItem == "Available"
 
         if (!validateEquipment(type, quantity, location)) return
 
         equipmentList[selectedRow] = Equipment(
-            type, quantity!!, location, availability
+            equipment.equipmentId,
+            type,
+            quantity!!,
+            location,
+            availability
         )
 
         refreshTable()
@@ -205,11 +220,11 @@ class EquipmentPanel {
         for (equipment in equipmentList) {
             tableModel.addRow(
                 arrayOf<Any>(
+                    equipment.equipmentId,
                     equipment.equipmentType,
                     equipment.quantity,
                     equipment.location,
-                    if (equipment.availability) "Available"
-                    else "Unavailable"
+                    if (equipment.availability) "Available" else "Unavailable"
                 )
             )
         }

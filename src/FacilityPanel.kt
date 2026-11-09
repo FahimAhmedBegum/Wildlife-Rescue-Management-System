@@ -2,6 +2,7 @@
 import javax.swing.*
 import javax.swing.table.DefaultTableModel
 import java.awt.*
+import java.util.UUID
 
 class FacilityPanel {
 
@@ -11,6 +12,7 @@ class FacilityPanel {
 
     private val tableModel = DefaultTableModel(
         arrayOf(
+            "Facility ID",
             "Name",
             "Location",
             "Capacity",
@@ -73,7 +75,9 @@ class FacilityPanel {
         formPanel.add(facilitiesField)
 
         val result = JOptionPane.showConfirmDialog(
-            panel, formPanel, "Add New Facility",
+            panel,
+            formPanel,
+            "Add New Facility",
             JOptionPane.OK_CANCEL_OPTION,
             JOptionPane.PLAIN_MESSAGE
         )
@@ -84,8 +88,7 @@ class FacilityPanel {
         val location = locationField.text.trim()
         val capacity = capacityField.text.trim().toIntOrNull()
         val species = speciesField.text.split(",").map { it.trim() }
-        val availableFacilities = facilitiesField.text
-            .split(",").map { it.trim() }
+        val availableFacilities = facilitiesField.text.split(",").map { it.trim() }
 
         if (!validateFacility(
                 name, location, capacity,
@@ -93,8 +96,12 @@ class FacilityPanel {
             )) return
 
         val facility = Facility(
-            name, location, capacity!!,
-            species, availableFacilities
+            UUID.randomUUID().toString(),
+            name,
+            location,
+            capacity!!,
+            species,
+            availableFacilities
         )
 
         facilities.add(facility)
@@ -142,7 +149,9 @@ class FacilityPanel {
         formPanel.add(facilitiesField)
 
         val result = JOptionPane.showConfirmDialog(
-            panel, formPanel, "Edit Facility",
+            panel,
+            formPanel,
+            "Edit Facility",
             JOptionPane.OK_CANCEL_OPTION,
             JOptionPane.PLAIN_MESSAGE
         )
@@ -153,8 +162,7 @@ class FacilityPanel {
         val location = locationField.text.trim()
         val capacity = capacityField.text.trim().toIntOrNull()
         val species = speciesField.text.split(",").map { it.trim() }
-        val availableFacilities = facilitiesField.text
-            .split(",").map { it.trim() }
+        val availableFacilities = facilitiesField.text.split(",").map { it.trim() }
 
         if (!validateFacility(
                 name, location, capacity,
@@ -162,8 +170,12 @@ class FacilityPanel {
             )) return
 
         facilities[selectedRow] = Facility(
-            name, location, capacity!!,
-            species, availableFacilities
+            facility.facilityId,
+            name,
+            location,
+            capacity!!,
+            species,
+            availableFacilities
         )
 
         refreshTable()
@@ -228,6 +240,7 @@ class FacilityPanel {
         for (facility in facilities) {
             tableModel.addRow(
                 arrayOf<Any>(
+                    facility.facilityId,
                     facility.name,
                     facility.location,
                     facility.capacity,

@@ -1,9 +1,5 @@
 data class ResourceAllocation(
-    val allocationId: String,
-    val caseReference: String,
-    val assignedFacility: String,
-    val assignedEquipment: List<String>,
-    val allocationStaff: String,
-    val allocationDate: String,
-    val status: String
+    val staffIds: Set<String> = emptySet(),
+    val equipmentIds: Set<String> = emptySet(),
+    val facilityId: String? = null
 )
