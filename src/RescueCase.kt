@@ -1,5 +1,5 @@
 data class RescueCase(
-    val caseReference:String,
+    val caseReference: String,
     val rescueDate: String,
     val location: String,
     val animalSpecies: String,
@@ -7,5 +7,6 @@ data class RescueCase(
     val reportedCondition: String,
     val initialAssessment: String,
     val requiredCare: List<String>,
+    val caseStatus: String,
     val additionalNotes: String
 )
