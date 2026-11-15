@@ -1,4 +1,5 @@
 data class Facility(
+    val facilityId: String,
     val name: String,
     val location: String,
     val capacity: Int,
