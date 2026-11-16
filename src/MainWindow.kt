@@ -1,3 +1,4 @@
+
 import javax.swing.*
 import java.awt.*
 
@@ -8,28 +9,65 @@ class MainWindow {
     private val navigationPanel = JPanel()
     private val contentPanel = JPanel()
 
+    // Shared managers
+    private val rescueCasePanel = RescueCasePanel()
+    private val admissionManager = AnimalAdmissionManager()
+    private val facilityAllocationManager = FacilityAllocationManager()
+    private val careRequirementPanel =
+        CareRequirementPanel(admissionManager)
+    // Application panels
+    private val animalPanel = AnimalPanel(
+        admissionManager,
+        rescueCasePanel,
+        facilityAllocationManager,
+        careRequirementPanel
+    )
+
+    private val facilityPanel = FacilityPanel(
+        facilityAllocationManager
+    )
+
+    private val animalFacilityAllocationPanel =
+        AnimalFacilityAllocationPanel(
+            admissionManager,
+            facilityPanel,
+            facilityAllocationManager
+        )
+
+    private val equipmentPanel = EquipmentPanel()
+    private val staffPanel = StaffPanel()
+    private val resourceAllocationPanel = ResourceAllocationPanel()
+    private val carePlanPanel = CarePlanPanel()
+    private val careActivityPanel = CareActivityPanel()
+    private val resourceRequirementPanel = ResourceRequirementPanel()
+
+    // Navigation buttons
     private val rescueCasesButton = JButton("Rescue Cases")
     private val animalsButton = JButton("Animals")
     private val facilitiesButton = JButton("Facilities")
     private val equipmentButton = JButton("Equipment")
     private val staffButton = JButton("Staff")
     private val allocationsButton = JButton("Resource Allocations")
+    private val animalFacilityAllocationButton =
+        JButton("Animal Facility Allocation")
     private val carePlanButton = JButton("Care Plans")
     private val careActivityButton = JButton("Care Activities")
-    private val resourceRequirementButton = JButton("Resource Requirements")
-    private val careRequirementButton = JButton("Care Requirements")
-
-
+    private val resourceRequirementButton =
+        JButton("Resource Requirements")
+    private val careRequirementButton =
+        JButton("Care Requirements")
 
     private fun setupLayout() {
 
         navigationPanel.layout = GridLayout(0, 1, 5, 5)
+
         navigationPanel.add(rescueCasesButton)
         navigationPanel.add(animalsButton)
         navigationPanel.add(facilitiesButton)
         navigationPanel.add(equipmentButton)
         navigationPanel.add(staffButton)
         navigationPanel.add(allocationsButton)
+        navigationPanel.add(animalFacilityAllocationButton)
         navigationPanel.add(carePlanButton)
         navigationPanel.add(careActivityButton)
         navigationPanel.add(resourceRequirementButton)
@@ -49,99 +87,65 @@ class MainWindow {
 
         frame.add(navigationPanel, BorderLayout.WEST)
         frame.add(contentPanel, BorderLayout.CENTER)
-
-
     }
-    private fun showPage(pageName: String) {
+
+    private fun showPanel(panel: JPanel) {
 
         contentPanel.removeAll()
 
-        contentPanel.add(
-            JLabel(pageName, SwingConstants.CENTER),
-            BorderLayout.CENTER
-        )
+        contentPanel.add(panel, BorderLayout.CENTER)
 
         contentPanel.revalidate()
         contentPanel.repaint()
     }
 
     private fun setupNavigation() {
+
         rescueCasesButton.addActionListener {
-            showPage("Rescue Cases")
+            showPanel(rescueCasePanel.getPanel())
         }
 
         animalsButton.addActionListener {
-            contentPanel.removeAll()
-            val animalPanel = AnimalPanel()
-            contentPanel.add(
-                animalPanel.getPanel(),
-                BorderLayout.CENTER
-            )
-            contentPanel.revalidate()
-            contentPanel.repaint()
-        }
-
-        careRequirementButton.addActionListener {
-            contentPanel.removeAll()
-            val CareRequirementPanel = CareRequirementPanel()
-            contentPanel.add(
-                CareRequirementPanel.getPanel(),
-                BorderLayout.CENTER
-            )
-            contentPanel.revalidate()
-            contentPanel.repaint()
+            showPanel(animalPanel.getPanel())
         }
 
         facilitiesButton.addActionListener {
-            contentPanel.removeAll()
-            val facilityPanel = FacilityPanel()
-            contentPanel.add(
-                facilityPanel.getPanel(),
-                BorderLayout.CENTER
-            )
-            contentPanel.revalidate()
-            contentPanel.repaint()
-
+            showPanel(facilityPanel.getPanel())
         }
 
         equipmentButton.addActionListener {
-            contentPanel.removeAll()
-            val equipmentPanel = EquipmentPanel()
-            contentPanel.add(
-                equipmentPanel.getPanel(),
-                BorderLayout.CENTER
-            )
-            contentPanel.revalidate()
-            contentPanel.repaint()
+            showPanel(equipmentPanel.getPanel())
+        }
+
+        staffButton.addActionListener {
+            showPanel(staffPanel.getPanel())
         }
 
         allocationsButton.addActionListener {
-            showPage("Resource Allocations")
-        }
-        staffButton.addActionListener {
-            contentPanel.removeAll()
-            val StaffPanel = StaffPanel()
-            contentPanel.add(
-                StaffPanel.getPanel(),
-                BorderLayout.CENTER
-            )
-            contentPanel.revalidate()
-            contentPanel.repaint()
+            showPanel(resourceAllocationPanel.getPanel())
         }
 
-        careActivityButton.addActionListener {
-            showPage("Care Activities")
+        animalFacilityAllocationButton.addActionListener {
+            showPanel(animalFacilityAllocationPanel.getPanel())
         }
 
         carePlanButton.addActionListener {
-            showPage("Care Plans")
+            showPanel(carePlanPanel.getPanel())
+        }
+
+        careActivityButton.addActionListener {
+            showPanel(careActivityPanel.getPanel())
         }
 
         resourceRequirementButton.addActionListener {
-            showPage("Resource Requirements")
+            showPanel(resourceRequirementPanel.getPanel())
         }
 
+        careRequirementButton.addActionListener {
+            showPanel(careRequirementPanel.getPanel())
+        }
     }
+
     init {
 
         frame.defaultCloseOperation = JFrame.EXIT_ON_CLOSE
@@ -154,10 +158,7 @@ class MainWindow {
         setupNavigation()
 
         frame.isVisible = true
-
     }
-
-
 }
 
 fun main() {
@@ -165,5 +166,4 @@ fun main() {
     SwingUtilities.invokeLater {
         MainWindow()
     }
-
 }

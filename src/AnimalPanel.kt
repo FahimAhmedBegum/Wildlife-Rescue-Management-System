@@ -3,11 +3,14 @@ import javax.swing.*
 import javax.swing.table.DefaultTableModel
 import java.awt.*
 
-class AnimalPanel {
+class AnimalPanel(
+    private val admissionManager: AnimalAdmissionManager,
+    private val rescueCasePanel: RescueCasePanel,
+    private val allocationManager: FacilityAllocationManager,
+    private val careRequirementPanel: CareRequirementPanel
+) {
 
     private val panel = JPanel()
-
-    private val animals = mutableListOf<Animal>()
 
     private val tableModel = DefaultTableModel(
         arrayOf(
@@ -64,8 +67,23 @@ class AnimalPanel {
         val rescueCaseField = JTextField()
         val speciesField = JTextField()
         val conditionField = JTextField()
-        val careRequirementsField = JTextField()
-        val rehabilitationField = JComboBox(rehabilitationOptions)
+
+        // Retrieve existing care requirements
+        val availableRequirements =
+            careRequirementPanel.getRequirements()
+
+        // Display requirement ID, species and enclosure type
+        val requirementOptions = availableRequirements.map {
+            "${it.requirementId} - ${it.animalSpecies} - ${it.enclosureTypeNeeded}"
+        }.toTypedArray()
+
+        val careRequirementsList = JList(requirementOptions)
+
+        careRequirementsList.selectionMode =
+            ListSelectionModel.MULTIPLE_INTERVAL_SELECTION
+
+        val rehabilitationField =
+            JComboBox(rehabilitationOptions)
 
         formPanel.add(JLabel("Animal ID:"))
         formPanel.add(animalIdField)
@@ -80,13 +98,15 @@ class AnimalPanel {
         formPanel.add(conditionField)
 
         formPanel.add(JLabel("Care Requirements:"))
-        formPanel.add(careRequirementsField)
+        formPanel.add(JScrollPane(careRequirementsList))
 
         formPanel.add(JLabel("Rehabilitation Status:"))
         formPanel.add(rehabilitationField)
 
         val result = JOptionPane.showConfirmDialog(
-            panel, formPanel, "Add New Animal",
+            panel,
+            formPanel,
+            "Add New Animal",
             JOptionPane.OK_CANCEL_OPTION,
             JOptionPane.PLAIN_MESSAGE
         )
@@ -97,13 +117,38 @@ class AnimalPanel {
         val rescueCaseReference = rescueCaseField.text.trim()
         val species = speciesField.text.trim()
         val condition = conditionField.text.trim()
-        val careRequirements = careRequirementsField.text
-            .split(",").map { it.trim() }
-        val rehabilitationStatus = rehabilitationField.selectedItem.toString()
+
+        // Store selected requirement IDs
+        val careRequirements =
+            careRequirementsList.selectedValuesList.map {
+                it.substringBefore(" - ")
+            }
+
+        val rehabilitationStatus =
+            rehabilitationField.selectedItem.toString()
+
+        // Check that selected requirements match the species
+        val selectedRequirements = availableRequirements.filter {
+            it.requirementId in careRequirements
+        }
+
+        if (selectedRequirements.any {
+                !it.animalSpecies.equals(species, ignoreCase = true)
+            }) {
+
+            JOptionPane.showMessageDialog(
+                panel,
+                "Please select only care requirements matching the animal's species."
+            )
+            return
+        }
 
         if (!validateAnimal(
-                animalId, rescueCaseReference, species,
-                condition, careRequirements
+                animalId,
+                rescueCaseReference,
+                species,
+                condition,
+                careRequirements
             )) return
 
         val animal = Animal(
@@ -115,7 +160,19 @@ class AnimalPanel {
             rehabilitationStatus
         )
 
-        animals.add(animal)
+        val registered = admissionManager.registerAnimal(
+            animal,
+            rescueCasePanel.getRescueCases()
+        )
+
+        if (!registered) {
+            JOptionPane.showMessageDialog(
+                panel,
+                "Animal registration failed. Check the rescue case reference, species, animal limit and details."
+            )
+            return
+        }
+
         refreshTable()
     }
 
@@ -125,12 +182,16 @@ class AnimalPanel {
 
         if (selectedRow == -1) {
             JOptionPane.showMessageDialog(
-                panel, "Please select an animal to edit."
+                panel,
+                "Please select an animal to edit."
             )
             return
         }
 
-        val animal = animals[selectedRow]
+        val animal = admissionManager.getAnimals()[selectedRow]
+
+        val isAllocated =
+            allocationManager.isAnimalAllocated(animal.animalId)
 
         val formPanel = JPanel(GridLayout(0, 2, 5, 5))
 
@@ -138,12 +199,48 @@ class AnimalPanel {
         val rescueCaseField = JTextField(animal.rescueCaseReference)
         val speciesField = JTextField(animal.species)
         val conditionField = JTextField(animal.condition)
-        val careRequirementsField = JTextField(
-            animal.careRequirements.joinToString(", ")
-        )
-        val rehabilitationField = JComboBox(rehabilitationOptions)
 
-        rehabilitationField.selectedItem = animal.rehabilitationStatus
+        // Prevent changes that could invalidate an allocation
+        if (isAllocated) {
+            animalIdField.isEditable = false
+            rescueCaseField.isEditable = false
+            speciesField.isEditable = false
+
+            formPanel.add(JLabel("Allocation protection:"))
+            formPanel.add(
+                JLabel("ID, species and rescue case are locked.")
+            )
+        }
+
+        // Retrieve existing care requirements
+        val availableRequirements =
+            careRequirementPanel.getRequirements()
+
+        val requirementOptions = availableRequirements.map {
+            "${it.requirementId} - ${it.animalSpecies} - ${it.enclosureTypeNeeded}"
+        }.toTypedArray()
+
+        val careRequirementsList = JList(requirementOptions)
+
+        careRequirementsList.selectionMode =
+            ListSelectionModel.MULTIPLE_INTERVAL_SELECTION
+
+        // Preselect the animal's existing requirement IDs
+        for (index in requirementOptions.indices) {
+
+            val requirementId =
+                requirementOptions[index].substringBefore(" - ")
+
+            if (requirementId in animal.careRequirements) {
+                careRequirementsList.addSelectionInterval(index, index)
+            }
+        }
+
+        val rehabilitationField =
+            JComboBox(rehabilitationOptions)
+
+        rehabilitationField.selectedItem =
+            animal.rehabilitationStatus
 
         formPanel.add(JLabel("Animal ID:"))
         formPanel.add(animalIdField)
@@ -158,13 +255,15 @@ class AnimalPanel {
         formPanel.add(conditionField)
 
         formPanel.add(JLabel("Care Requirements:"))
-        formPanel.add(careRequirementsField)
+        formPanel.add(JScrollPane(careRequirementsList))
 
         formPanel.add(JLabel("Rehabilitation Status:"))
         formPanel.add(rehabilitationField)
 
         val result = JOptionPane.showConfirmDialog(
-            panel, formPanel, "Edit Animal",
+            panel,
+            formPanel,
+            "Edit Animal",
             JOptionPane.OK_CANCEL_OPTION,
             JOptionPane.PLAIN_MESSAGE
         )
@@ -175,16 +274,41 @@ class AnimalPanel {
         val rescueCaseReference = rescueCaseField.text.trim()
         val species = speciesField.text.trim()
         val condition = conditionField.text.trim()
-        val careRequirements = careRequirementsField.text
-            .split(",").map { it.trim() }
-        val rehabilitationStatus = rehabilitationField.selectedItem.toString()
+
+        val careRequirements =
+            careRequirementsList.selectedValuesList.map {
+                it.substringBefore(" - ")
+            }
+
+        val rehabilitationStatus =
+            rehabilitationField.selectedItem.toString()
+
+        // Check that selected requirements match the species
+        val selectedRequirements = availableRequirements.filter {
+            it.requirementId in careRequirements
+        }
+
+        if (selectedRequirements.any {
+                !it.animalSpecies.equals(species, ignoreCase = true)
+            }) {
+
+            JOptionPane.showMessageDialog(
+                panel,
+                "Please select only care requirements matching the animal's species."
+            )
+            return
+        }
 
         if (!validateAnimal(
-                animalId, rescueCaseReference, species,
-                condition, careRequirements, selectedRow
+                animalId,
+                rescueCaseReference,
+                species,
+                condition,
+                careRequirements,
+                selectedRow
             )) return
 
-        animals[selectedRow] = Animal(
+        val updatedAnimal = Animal(
             animalId,
             rescueCaseReference,
             species,
@@ -192,6 +316,20 @@ class AnimalPanel {
             careRequirements,
             rehabilitationStatus
         )
+
+        val updated = admissionManager.updateAnimal(
+            animal.animalId,
+            updatedAnimal,
+            rescueCasePanel.getRescueCases()
+        )
+
+        if (!updated) {
+            JOptionPane.showMessageDialog(
+                panel,
+                "Animal update failed. Check the rescue case, species and animal ID."
+            )
+            return
+        }
 
         refreshTable()
     }
@@ -202,7 +340,19 @@ class AnimalPanel {
 
         if (selectedRow == -1) {
             JOptionPane.showMessageDialog(
-                panel, "Please select an animal to delete."
+                panel,
+                "Please select an animal to delete."
+            )
+            return
+        }
+
+        val animal = admissionManager.getAnimals()[selectedRow]
+
+        // Prevent deletion if the animal has a facility allocation
+        if (allocationManager.isAnimalAllocated(animal.animalId)) {
+            JOptionPane.showMessageDialog(
+                panel,
+                "This animal cannot be deleted because it is currently allocated to a facility. Remove its allocation first."
             )
             return
         }
@@ -215,7 +365,7 @@ class AnimalPanel {
         )
 
         if (confirmation == JOptionPane.YES_OPTION) {
-            animals.removeAt(selectedRow)
+            admissionManager.deleteAnimal(animal.animalId)
             refreshTable()
         }
     }
@@ -234,23 +384,29 @@ class AnimalPanel {
             rescueCaseReference.isEmpty() ||
             species.isEmpty() ||
             condition.isEmpty() ||
-            careRequirements.isEmpty() ||
-            careRequirements.any { it.isEmpty() }
+            careRequirements.isEmpty()
         ) {
             JOptionPane.showMessageDialog(
-                panel, "Please complete all fields."
+                panel,
+                "Please complete all fields and select at least one care requirement."
             )
             return false
         }
 
-        val duplicateId = animals.anyIndexed { index, animal ->
+        val duplicateId = admissionManager.getAnimals().anyIndexed {
+                index, animal ->
+
             index != currentRow &&
-                    animal.animalId.equals(animalId, ignoreCase = true)
+                    animal.animalId.equals(
+                        animalId,
+                        ignoreCase = true
+                    )
         }
 
         if (duplicateId) {
             JOptionPane.showMessageDialog(
-                panel, "This Animal ID already exists."
+                panel,
+                "This Animal ID already exists."
             )
             return false
         }
@@ -262,7 +418,8 @@ class AnimalPanel {
 
         tableModel.setRowCount(0)
 
-        for (animal in animals) {
+        for (animal in admissionManager.getAnimals()) {
+
             tableModel.addRow(
                 arrayOf<Any>(
                     animal.animalId,
@@ -279,6 +436,7 @@ class AnimalPanel {
     init {
         setupTable()
         setupButtons()
+        refreshTable()
     }
 
     fun getPanel(): JPanel {
@@ -289,8 +447,10 @@ class AnimalPanel {
 private inline fun <T> Iterable<T>.anyIndexed(
     predicate: (Int, T) -> Boolean
 ): Boolean {
+
     for ((index, item) in this.withIndex()) {
         if (predicate(index, item)) return true
     }
+
     return false
 }

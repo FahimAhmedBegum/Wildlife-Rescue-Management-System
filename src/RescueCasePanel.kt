@@ -323,6 +323,10 @@ class RescueCasePanel {
         setupButtons()
     }
 
+    fun getRescueCases(): List<RescueCase> {
+        return rescueCases.toList()
+    }
+
     fun getPanel(): JPanel {
         return panel
     }

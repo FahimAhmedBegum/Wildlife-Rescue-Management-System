@@ -4,7 +4,9 @@ import javax.swing.table.DefaultTableModel
 import java.awt.*
 import java.util.UUID
 
-class FacilityPanel {
+class FacilityPanel(
+    private val allocationManager: FacilityAllocationManager
+) {
 
     private val panel = JPanel()
 
@@ -129,9 +131,17 @@ class FacilityPanel {
         val speciesField = JTextField(
             facility.suitableSpecies.joinToString(", ")
         )
+        val allocatedCount = allocationManager.getAllocatedCount(
+            facility.facilityId
+        )
+        if (allocatedCount > 0) {
+            speciesField.isEditable = false
+        }
         val facilitiesField = JTextField(
             facility.availableFacilities.joinToString(", ")
         )
+
+
 
         formPanel.add(JLabel("Facility Name:"))
         formPanel.add(nameField)
@@ -169,6 +179,14 @@ class FacilityPanel {
                 species, availableFacilities
             )) return
 
+        if (capacity!! < allocatedCount) {
+            JOptionPane.showMessageDialog(
+                panel,
+                "Capacity cannot be reduced below the number of animals currently allocated ($allocatedCount)."
+            )
+            return
+        }
+
         facilities[selectedRow] = Facility(
             facility.facilityId,
             name,
@@ -187,7 +205,19 @@ class FacilityPanel {
 
         if (selectedRow == -1) {
             JOptionPane.showMessageDialog(
-                panel, "Please select a facility to delete."
+                panel,
+                "Please select a facility to delete."
+            )
+            return
+        }
+
+        val facility = facilities[selectedRow]
+
+        // Check whether facility has allocated animals
+        if (allocationManager.isFacilityAllocated(facility.facilityId)) {
+            JOptionPane.showMessageDialog(
+                panel,
+                "This facility cannot be deleted because animals are currently allocated to it. Remove their allocations first."
             )
             return
         }
@@ -217,7 +247,7 @@ class FacilityPanel {
             name.isEmpty() ||
             location.isEmpty() ||
             capacity == null ||
-            capacity < 0 ||
+            capacity <= 0 ||
             species.isEmpty() ||
             species.any { it.isEmpty() } ||
             availableFacilities.isEmpty() ||
@@ -254,6 +284,10 @@ class FacilityPanel {
     init {
         setupTable()
         setupButtons()
+    }
+
+    fun getFacilities(): List<Facility> {
+        return facilities.toList()
     }
 
     fun getPanel(): JPanel {

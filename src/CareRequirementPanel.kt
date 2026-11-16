@@ -3,7 +3,9 @@ import javax.swing.*
 import javax.swing.table.DefaultTableModel
 import java.awt.*
 
-class CareRequirementPanel {
+class CareRequirementPanel(
+    private val admissionManager: AnimalAdmissionManager
+) {
 
     private val panel = JPanel()
     private val requirementsList = mutableListOf<CareRequirement>()
@@ -211,12 +213,35 @@ class CareRequirementPanel {
         refreshTable()
     }
 
+
     private fun deleteRequirement() {
+
         val selectedRow = requirementTable.selectedRow
 
         if (selectedRow == -1) {
             JOptionPane.showMessageDialog(
-                panel, "Please select a care requirement to delete."
+                panel,
+                "Please select a care requirement to delete."
+            )
+            return
+        }
+
+        val requirement = requirementsList[selectedRow]
+
+        // Check whether any registered animal uses this requirement
+        val isBeingUsed = admissionManager.getAnimals().any { animal ->
+            animal.careRequirements.any { requirementId ->
+                requirementId.equals(
+                    requirement.requirementId,
+                    ignoreCase = true
+                )
+            }
+        }
+
+        if (isBeingUsed) {
+            JOptionPane.showMessageDialog(
+                panel,
+                "This care requirement cannot be deleted because it is assigned to one or more animals."
             )
             return
         }
@@ -233,6 +258,7 @@ class CareRequirementPanel {
             refreshTable()
         }
     }
+
 
     private fun validateRequirement(
         requirementId: String,
@@ -285,6 +311,10 @@ class CareRequirementPanel {
     init {
         setupTable()
         setupButtons()
+    }
+
+    fun getRequirements(): List<CareRequirement> {
+        return requirementsList.toList()
     }
 
     fun getPanel(): JPanel {
