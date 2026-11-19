@@ -2,11 +2,11 @@ import javax.swing.*
 import javax.swing.table.DefaultTableModel
 import java.awt.*
 
-class RescueCasePanel {
+class RescueCasePanel(
+    private val appData: AppData
+) {
 
     private val panel = JPanel()
-
-    private val rescueCases = mutableListOf<RescueCase>()
 
     private val tableModel = DefaultTableModel(
         arrayOf(
@@ -135,7 +135,7 @@ class RescueCasePanel {
             notes
         )
 
-        rescueCases.add(rescueCase)
+        appData.rescueCases.add(rescueCase)
         refreshTable()
     }
 
@@ -150,7 +150,7 @@ class RescueCasePanel {
             return
         }
 
-        val rescueCase = rescueCases[selectedRow]
+        val rescueCase = appData.rescueCases[selectedRow]
 
         val formPanel = JPanel(GridLayout(0, 2, 5, 5))
 
@@ -221,7 +221,7 @@ class RescueCasePanel {
                 count, condition, assessment, care, status
             )) return
 
-        rescueCases[selectedRow] = RescueCase(
+        appData.rescueCases[selectedRow] = RescueCase(
             ref,
             date,
             location,
@@ -256,7 +256,7 @@ class RescueCasePanel {
         )
 
         if (confirmation == JOptionPane.YES_OPTION) {
-            rescueCases.removeAt(selectedRow)
+            appData.rescueCases.removeAt(selectedRow)
             refreshTable()
         }
     }
@@ -300,7 +300,7 @@ class RescueCasePanel {
 
         tableModel.setRowCount(0)
 
-        for (rc in rescueCases) {
+        for (rc in appData.rescueCases) {
             tableModel.addRow(
                 arrayOf<Any>(
                     rc.caseReference,
@@ -324,7 +324,7 @@ class RescueCasePanel {
     }
 
     fun getRescueCases(): List<RescueCase> {
-        return rescueCases.toList()
+        return appData.rescueCases.toList()
     }
 
     fun getPanel(): JPanel {

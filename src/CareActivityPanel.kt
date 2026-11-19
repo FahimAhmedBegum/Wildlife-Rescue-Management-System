@@ -6,11 +6,11 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.UUID
 
-class CareActivityPanel {
+class CareActivityPanel(
+    private val appData: AppData
+) {
 
     private val panel = JPanel(BorderLayout())
-
-    private val activitiesList = mutableListOf<CareActivity>()
 
     private val dateFormatter =
         DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
@@ -188,7 +188,7 @@ class CareActivityPanel {
                 status = status
             )
 
-            activitiesList.add(activity)
+            appData.careActivities.add(activity)
             refreshTable()
 
         } catch (e: Exception) {
@@ -211,7 +211,7 @@ class CareActivityPanel {
             return
         }
 
-        val activity = activitiesList[selectedRow]
+        val activity = appData.careActivities[selectedRow]
         val form = createForm(activity)
 
         val result = JOptionPane.showConfirmDialog(
@@ -250,7 +250,7 @@ class CareActivityPanel {
 
             if (!validateActivity(animalId, name, duration)) return
 
-            activitiesList[selectedRow] = CareActivity(
+            appData.careActivities[selectedRow] = CareActivity(
                 id = activity.id,
                 animalId = animalId,
                 name = name,
@@ -296,7 +296,7 @@ class CareActivityPanel {
         )
 
         if (confirmation == JOptionPane.YES_OPTION) {
-            activitiesList.removeAt(selectedRow)
+            appData.careActivities.removeAt(selectedRow)
             refreshTable()
         }
     }
@@ -327,7 +327,7 @@ class CareActivityPanel {
 
         tableModel.setRowCount(0)
 
-        for (activity in activitiesList) {
+        for (activity in appData.careActivities) {
 
             tableModel.addRow(
                 arrayOf<Any>(

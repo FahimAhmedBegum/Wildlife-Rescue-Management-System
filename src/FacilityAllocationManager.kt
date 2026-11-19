@@ -1,6 +1,7 @@
-class FacilityAllocationManager {
+class FacilityAllocationManager(
+    private val appData: AppData
+) {
 
-    private val allocations = mutableMapOf<String, String>()
 
     fun assignAnimal(
         animalId: String,
@@ -25,11 +26,11 @@ class FacilityAllocationManager {
             return false
         }
 
-        if (allocations[animal.animalId] == facility.facilityId) {
+        if (appData.animalFacilityAllocations[animal.animalId] == facility.facilityId) {
             return false
         }
 
-        val allocatedCount = allocations.count { (allocatedAnimalId, allocatedFacilityId) ->
+        val allocatedCount = appData.animalFacilityAllocations.count { (allocatedAnimalId, allocatedFacilityId) ->
             allocatedFacilityId.equals(facility.facilityId, ignoreCase = true) &&
                     !allocatedAnimalId.equals(animal.animalId, ignoreCase = true)
         }
@@ -38,32 +39,32 @@ class FacilityAllocationManager {
             return false
         }
 
-        allocations[animal.animalId] = facility.facilityId
+        appData.animalFacilityAllocations[animal.animalId] = facility.facilityId
         return true
     }
 
     fun getAllocations(): Map<String, String> {
-        return allocations.toMap()
+        return appData.animalFacilityAllocations.toMap()
     }
 
     fun removeAllocation(animalId: String): Boolean {
-        return allocations.remove(animalId) != null
+        return appData.animalFacilityAllocations.remove(animalId) != null
     }
 
     fun isAnimalAllocated(animalId: String): Boolean {
-        return allocations.keys.any {
+        return appData.animalFacilityAllocations.keys.any {
             it.equals(animalId, ignoreCase = true)
         }
     }
 
     fun getAllocatedCount(facilityId: String): Int {
-        return allocations.count { (_, allocatedFacilityId) ->
+        return appData.animalFacilityAllocations.count { (_, allocatedFacilityId) ->
             allocatedFacilityId.equals(facilityId, ignoreCase = true)
         }
     }
 
     fun isFacilityAllocated(facilityId: String): Boolean {
-        return allocations.values.any {
+        return appData.animalFacilityAllocations.values.any {
             it.equals(facilityId, ignoreCase = true)
         }
     }

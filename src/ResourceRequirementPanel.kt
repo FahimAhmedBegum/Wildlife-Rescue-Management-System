@@ -3,11 +3,11 @@ import javax.swing.*
 import javax.swing.table.DefaultTableModel
 import java.awt.*
 
-class ResourceRequirementPanel {
+class ResourceRequirementPanel(
+    private val appData: AppData
+) {
 
     private val panel = JPanel(BorderLayout())
-
-    private val requirementsList = mutableListOf<ResourceRequirement>()
 
     private val tableModel = DefaultTableModel(
         arrayOf(
@@ -265,7 +265,7 @@ class ResourceRequirementPanel {
 
         val requirement = createRequirement(form) ?: return
 
-        requirementsList.add(requirement)
+        appData.resourceRequirements.add(requirement)
 
         refreshTable()
     }
@@ -282,7 +282,7 @@ class ResourceRequirementPanel {
             return
         }
 
-        val requirement = requirementsList[selectedRow]
+        val requirement = appData.resourceRequirements[selectedRow]
         val form = createForm(requirement)
 
         val result = JOptionPane.showConfirmDialog(
@@ -297,7 +297,7 @@ class ResourceRequirementPanel {
 
         val updatedRequirement = createRequirement(form) ?: return
 
-        requirementsList[selectedRow] = updatedRequirement
+        appData.resourceRequirements[selectedRow] = updatedRequirement
 
         refreshTable()
     }
@@ -322,7 +322,7 @@ class ResourceRequirementPanel {
         )
 
         if (confirmation == JOptionPane.YES_OPTION) {
-            requirementsList.removeAt(selectedRow)
+            appData.resourceRequirements.removeAt(selectedRow)
             refreshTable()
         }
     }
@@ -331,7 +331,7 @@ class ResourceRequirementPanel {
 
         tableModel.setRowCount(0)
 
-        for (requirement in requirementsList) {
+        for (requirement in appData.resourceRequirements) {
 
             val type: String
             val details: String

@@ -5,12 +5,11 @@ import java.awt.*
 import java.util.UUID
 
 class FacilityPanel(
+    private val appData: AppData,
     private val allocationManager: FacilityAllocationManager
 ) {
 
     private val panel = JPanel()
-
-    private val facilities = mutableListOf<Facility>()
 
     private val tableModel = DefaultTableModel(
         arrayOf(
@@ -106,7 +105,7 @@ class FacilityPanel(
             availableFacilities
         )
 
-        facilities.add(facility)
+        appData.facilities.add(facility)
         refreshTable()
     }
 
@@ -121,7 +120,7 @@ class FacilityPanel(
             return
         }
 
-        val facility = facilities[selectedRow]
+        val facility = appData.facilities[selectedRow]
 
         val formPanel = JPanel(GridLayout(0, 2, 5, 5))
 
@@ -187,7 +186,7 @@ class FacilityPanel(
             return
         }
 
-        facilities[selectedRow] = Facility(
+        appData.facilities[selectedRow] = Facility(
             facility.facilityId,
             name,
             location,
@@ -211,7 +210,7 @@ class FacilityPanel(
             return
         }
 
-        val facility = facilities[selectedRow]
+        val facility = appData.facilities[selectedRow]
 
         // Check whether facility has allocated animals
         if (allocationManager.isFacilityAllocated(facility.facilityId)) {
@@ -230,7 +229,7 @@ class FacilityPanel(
         )
 
         if (confirmation == JOptionPane.YES_OPTION) {
-            facilities.removeAt(selectedRow)
+            appData.facilities.removeAt(selectedRow)
             refreshTable()
         }
     }
@@ -267,7 +266,7 @@ class FacilityPanel(
 
         tableModel.setRowCount(0)
 
-        for (facility in facilities) {
+        for (facility in appData.facilities) {
             tableModel.addRow(
                 arrayOf<Any>(
                     facility.facilityId,
@@ -287,7 +286,7 @@ class FacilityPanel(
     }
 
     fun getFacilities(): List<Facility> {
-        return facilities.toList()
+        return appData.facilities.toList()
     }
 
     fun getPanel(): JPanel {

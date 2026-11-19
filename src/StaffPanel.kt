@@ -3,10 +3,11 @@ import javax.swing.*
 import javax.swing.table.DefaultTableModel
 import java.awt.*
 
-class StaffPanel {
+class StaffPanel(
+    private val appData: AppData
+) {
 
     private val panel = JPanel()
-    private val staffList = mutableListOf<Staff>()
 
     private val tableModel = DefaultTableModel(
         arrayOf(
@@ -111,7 +112,7 @@ class StaffPanel {
             isAvailable
         )
 
-        staffList.add(staff)
+        appData.staff.add(staff)
         refreshTable()
     }
 
@@ -123,7 +124,7 @@ class StaffPanel {
             return
         }
 
-        val staff = staffList[selectedRow]
+        val staff = appData.staff[selectedRow]
 
         val formPanel = JPanel(GridLayout(0, 2, 5, 5))
 
@@ -174,7 +175,7 @@ class StaffPanel {
 
         if (!validateStaff(staffId, name, selectedRow)) return
 
-        staffList[selectedRow] = Staff(
+        appData.staff[selectedRow] = Staff(
             staffId,
             name,
             role,
@@ -203,7 +204,7 @@ class StaffPanel {
         )
 
         if (confirmation == JOptionPane.YES_OPTION) {
-            staffList.removeAt(selectedRow)
+            appData.staff.removeAt(selectedRow)
             refreshTable()
         }
     }
@@ -221,7 +222,7 @@ class StaffPanel {
             return false
         }
 
-        val duplicateId = staffList.withIndex().any { (index, staff) ->
+        val duplicateId = appData.staff.withIndex().any { (index, staff) ->
             index != currentRow &&
                     staff.staffId.equals(staffId, ignoreCase = true)
         }
@@ -239,7 +240,7 @@ class StaffPanel {
     private fun refreshTable() {
         tableModel.setRowCount(0)
 
-        for (staff in staffList) {
+        for (staff in appData.staff) {
             tableModel.addRow(
                 arrayOf<Any>(
                     staff.staffId,

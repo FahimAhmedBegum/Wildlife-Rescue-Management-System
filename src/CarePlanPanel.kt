@@ -5,11 +5,12 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.UUID
 
-class CarePlanPanel {
+class CarePlanPanel(
+    private val appData: AppData
+) {
 
     private val panel = JPanel(BorderLayout())
 
-    private val carePlans = mutableListOf<CarePlan>()
 
     private val dateFormatter =
         DateTimeFormatter.ofPattern("yyyy-MM-dd")
@@ -129,7 +130,7 @@ class CarePlanPanel {
                 status = status
             )
 
-            carePlans.add(carePlan)
+            appData.carePlans.add(carePlan)
             refreshTable()
 
         } catch (e: Exception) {
@@ -153,7 +154,7 @@ class CarePlanPanel {
             return
         }
 
-        val carePlan = carePlans[selectedRow]
+        val carePlan = appData.carePlans[selectedRow]
         val form = createForm(carePlan)
 
         val result = JOptionPane.showConfirmDialog(
@@ -191,7 +192,7 @@ class CarePlanPanel {
                 status = status
             )
 
-            carePlans[selectedRow] = updatedCarePlan
+            appData.carePlans[selectedRow] = updatedCarePlan
             refreshTable()
 
         } catch (e: Exception) {
@@ -223,7 +224,7 @@ class CarePlanPanel {
         )
 
         if (confirmation == JOptionPane.YES_OPTION) {
-            carePlans.removeAt(selectedRow)
+            appData.carePlans.removeAt(selectedRow)
             refreshTable()
         }
     }
@@ -255,7 +256,7 @@ class CarePlanPanel {
 
         tableModel.setRowCount(0)
 
-        for (carePlan in carePlans) {
+        for (carePlan in appData.carePlans) {
 
             tableModel.addRow(
                 arrayOf<Any>(

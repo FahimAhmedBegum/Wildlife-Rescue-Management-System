@@ -1,7 +1,7 @@
 
-class AnimalAdmissionManager {
-
-    private val animals = mutableListOf<Animal>()
+class AnimalAdmissionManager(
+    private val appData: AppData
+) {
 
     fun registerAnimal(
         animal: Animal,
@@ -24,7 +24,7 @@ class AnimalAdmissionManager {
             )
         } ?: return false
 
-        if (animals.any {
+        if (appData.animals.any {
                 it.animalId.equals(animal.animalId, ignoreCase = true)
             }) {
             return false
@@ -37,7 +37,7 @@ class AnimalAdmissionManager {
             return false
         }
 
-        val registeredCount = animals.count {
+        val registeredCount = appData.animals.count {
             it.rescueCaseReference.equals(
                 rescueCase.caseReference,
                 ignoreCase = true
@@ -48,7 +48,7 @@ class AnimalAdmissionManager {
             return false
         }
 
-        animals.add(animal)
+        appData.animals.add(animal)
         return true
     }
 
@@ -58,7 +58,7 @@ class AnimalAdmissionManager {
         rescueCases: List<RescueCase>
     ): Boolean {
 
-        val index = animals.indexOfFirst {
+        val index = appData.animals.indexOfFirst {
             it.animalId.equals(oldAnimalId, ignoreCase = true)
         }
 
@@ -73,7 +73,7 @@ class AnimalAdmissionManager {
             return false
         }
 
-        val duplicateId = animals.any {
+        val duplicateId = appData.animals.any {
             it.animalId.equals(
                 updatedAnimal.animalId,
                 ignoreCase = true
@@ -96,7 +96,7 @@ class AnimalAdmissionManager {
             return false
         }
 
-        val registeredCount = animals.count {
+        val registeredCount = appData.animals.count {
             it.rescueCaseReference.equals(
                 rescueCase.caseReference,
                 ignoreCase = true
@@ -105,17 +105,17 @@ class AnimalAdmissionManager {
 
         if (registeredCount >= rescueCase.numberofAnimals) return false
 
-        animals[index] = updatedAnimal
+        appData.animals[index] = updatedAnimal
         return true
     }
 
     fun deleteAnimal(animalId: String): Boolean {
-        return animals.removeIf {
+        return appData.animals.removeIf {
             it.animalId.equals(animalId, ignoreCase = true)
         }
     }
 
     fun getAnimals(): List<Animal> {
-        return animals.toList()
+        return appData.animals.toList()
     }
 }

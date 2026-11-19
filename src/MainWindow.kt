@@ -9,24 +9,24 @@ class MainWindow {
     private val navigationPanel = JPanel()
     private val contentPanel = JPanel()
 
+    // Shared Data
+    private val appData = AppData()
     // Shared managers
-    private val rescueCasePanel = RescueCasePanel()
-    private val admissionManager = AnimalAdmissionManager()
-    private val facilityAllocationManager = FacilityAllocationManager()
-    private val careRequirementPanel =
-        CareRequirementPanel(admissionManager)
+    private val admissionManager = AnimalAdmissionManager(appData)
+    private val facilityAllocationManager = FacilityAllocationManager(appData)
     // Application panels
+    private val careRequirementPanel = CareRequirementPanel(appData, admissionManager)
+    private val rescueCasePanel = RescueCasePanel(appData)
     private val animalPanel = AnimalPanel(
         admissionManager,
         rescueCasePanel,
         facilityAllocationManager,
         careRequirementPanel
     )
-
     private val facilityPanel = FacilityPanel(
+        appData,
         facilityAllocationManager
     )
-
     private val animalFacilityAllocationPanel =
         AnimalFacilityAllocationPanel(
             admissionManager,
@@ -34,12 +34,12 @@ class MainWindow {
             facilityAllocationManager
         )
 
-    private val equipmentPanel = EquipmentPanel()
-    private val staffPanel = StaffPanel()
-    private val resourceAllocationPanel = ResourceAllocationPanel()
-    private val carePlanPanel = CarePlanPanel()
-    private val careActivityPanel = CareActivityPanel()
-    private val resourceRequirementPanel = ResourceRequirementPanel()
+    private val equipmentPanel = EquipmentPanel(appData)
+    private val staffPanel = StaffPanel(appData)
+    private val resourceAllocationPanel = ResourceAllocationPanel(appData)
+    private val carePlanPanel = CarePlanPanel(appData)
+    private val careActivityPanel = CareActivityPanel(appData)
+    private val resourceRequirementPanel = ResourceRequirementPanel(appData)
 
     // Navigation buttons
     private val rescueCasesButton = JButton("Rescue Cases")

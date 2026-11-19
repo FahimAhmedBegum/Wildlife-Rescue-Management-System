@@ -4,11 +4,11 @@ import javax.swing.table.DefaultTableModel
 import java.awt.*
 
 class CareRequirementPanel(
+    private val appData: AppData,
     private val admissionManager: AnimalAdmissionManager
-) {
+){
 
     private val panel = JPanel()
-    private val requirementsList = mutableListOf<CareRequirement>()
 
     private val tableModel = DefaultTableModel(
         arrayOf(
@@ -123,7 +123,7 @@ class CareRequirementPanel(
             specialConditions
         )
 
-        requirementsList.add(requirement)
+        appData.careRequirements.add(requirement)
         refreshTable()
     }
 
@@ -137,7 +137,7 @@ class CareRequirementPanel(
             return
         }
 
-        val req = requirementsList[selectedRow]
+        val req = appData.careRequirements[selectedRow]
 
         val formPanel = JPanel(GridLayout(0, 2, 5, 5))
 
@@ -199,7 +199,7 @@ class CareRequirementPanel(
 
         if (!validateRequirement(requirementId, animalSpecies, minimumSpace, selectedRow)) return
 
-        requirementsList[selectedRow] = CareRequirement(
+        appData.careRequirements[selectedRow] = CareRequirement(
             requirementId,
             animalSpecies,
             enclosureTypeNeeded,
@@ -226,7 +226,7 @@ class CareRequirementPanel(
             return
         }
 
-        val requirement = requirementsList[selectedRow]
+        val requirement = appData.careRequirements[selectedRow]
 
         // Check whether any registered animal uses this requirement
         val isBeingUsed = admissionManager.getAnimals().any { animal ->
@@ -254,7 +254,7 @@ class CareRequirementPanel(
         )
 
         if (confirmation == JOptionPane.YES_OPTION) {
-            requirementsList.removeAt(selectedRow)
+            appData.careRequirements.removeAt(selectedRow)
             refreshTable()
         }
     }
@@ -274,7 +274,7 @@ class CareRequirementPanel(
             return false
         }
 
-        val duplicateId = requirementsList.withIndex().any { (index, req) ->
+        val duplicateId = appData.careRequirements.withIndex().any { (index, req) ->
             index != currentRow &&
                     req.requirementId.equals(requirementId, ignoreCase = true)
         }
@@ -292,7 +292,7 @@ class CareRequirementPanel(
     private fun refreshTable() {
         tableModel.setRowCount(0)
 
-        for (req in requirementsList) {
+        for (req in appData.careRequirements) {
             tableModel.addRow(
                 arrayOf<Any>(
                     req.requirementId,
@@ -314,7 +314,7 @@ class CareRequirementPanel(
     }
 
     fun getRequirements(): List<CareRequirement> {
-        return requirementsList.toList()
+        return appData.careRequirements.toList()
     }
 
     fun getPanel(): JPanel {
