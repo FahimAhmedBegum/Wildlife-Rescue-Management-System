@@ -1,3 +1,5 @@
+import java.io.Serializable
+
 data class Staff(
     val staffId: String,
     val name: String,
@@ -6,4 +8,4 @@ data class Staff(
     val qualifications: List<String> = emptyList(),
     var isAvailable: Boolean = true,
     var assignedActivities: List<String> = emptyList()
-)
+) : Serializable

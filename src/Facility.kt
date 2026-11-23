@@ -1,3 +1,5 @@
+import java.io.Serializable
+
 data class Facility(
     val facilityId: String,
     val name: String,
@@ -5,4 +7,4 @@ data class Facility(
     val capacity: Int,
     val suitableSpecies: List<String>,
     val availableFacilities: List<String>
-)
+) : Serializable

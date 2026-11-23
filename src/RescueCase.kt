@@ -1,3 +1,5 @@
+import java.io.Serializable
+
 data class RescueCase(
     val caseReference: String,
     val rescueDate: String,
@@ -9,4 +11,4 @@ data class RescueCase(
     val requiredCare: List<String>,
     val caseStatus: String,
     val additionalNotes: String
-)
+) : Serializable

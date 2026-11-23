@@ -1,3 +1,5 @@
+import java.io.Serializable
+
 data class AppData(
 
     // Animal admission records
@@ -20,4 +22,4 @@ data class AppData(
 
     // Animal-to-facility allocations
     val animalFacilityAllocations: MutableMap<String, String> = mutableMapOf()
-)
+) : Serializable

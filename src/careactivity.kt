@@ -1,3 +1,4 @@
+import java.io.Serializable
 
 import java.time.Duration
 import java.time.LocalDateTime
@@ -25,7 +26,7 @@ enum class CareActivityStatus {
 data class TimeWindow(
     val earliestStart: LocalDateTime,
     val latestFinish: LocalDateTime
-) {
+) : Serializable {
     init {
         require(latestFinish.isAfter(earliestStart)) {
             "Latest finish must be strictly after earliest start."
@@ -51,7 +52,7 @@ data class CareActivity(
     val prerequisiteActivityIds: Set<String> = emptySet(),
     val notes: String = "",
     val status: CareActivityStatus = CareActivityStatus.UNSCHEDULED
-) {
+) : Serializable {
     init {
         require(id.isNotBlank()) {
             "Activity ID cannot be blank."

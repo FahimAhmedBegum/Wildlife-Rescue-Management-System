@@ -1,3 +1,5 @@
+import java.io.Serializable
+
 data class CareRequirement(
     val requirementId: String,
     val animalSpecies: String,
@@ -7,4 +9,4 @@ data class CareRequirement(
     val requiredEquipment: List<String> = emptyList(),
     val requiredStaffSkills: List<String> = emptyList(),
     val specialConditions: String = ""
-)
+) : Serializable

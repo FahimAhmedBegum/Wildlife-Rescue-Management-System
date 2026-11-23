@@ -1,3 +1,5 @@
+import java.io.Serializable
+
 
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -6,7 +8,7 @@ data class ScheduledCareActivity(
     val activity: CareActivity,
     val startTime: LocalDateTime,
     val allocation: ResourceAllocation
-) {
+) : Serializable {
     val endTime: LocalDateTime
         get() = startTime.plus(activity.duration)
 
@@ -54,7 +56,7 @@ class CarePlan(
     val animalIds: Set<String>,
     initialActivities: List<ScheduledCareActivity> = emptyList(),
     var status: CarePlanStatus = CarePlanStatus.DRAFT
-) {
+) : Serializable {
 
     private val mutableActivities = initialActivities.toMutableList()
 

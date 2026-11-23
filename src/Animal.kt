@@ -1,3 +1,5 @@
+import java.io.Serializable
+
 data class Animal(
     val animalId: String,
     val rescueCaseReference: String,
@@ -5,4 +7,4 @@ data class Animal(
     val condition: String,
     val careRequirements: List<String>,
     val rehabilitationStatus: String
-)
+) : Serializable

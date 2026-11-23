@@ -1,5 +1,7 @@
+import java.io.Serializable
 
-sealed interface ResourceRequirement {
+
+sealed interface ResourceRequirement : Serializable {
     val description: String
 
     fun isValid(): Boolean
