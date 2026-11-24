@@ -273,6 +273,7 @@ class CarePlanPanel(
     init {
         setupTable()
         setupButtons()
+        refreshTable()
     }
 
     fun getPanel(): JPanel {

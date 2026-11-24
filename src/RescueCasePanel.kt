@@ -321,6 +321,7 @@ class RescueCasePanel(
     init {
         setupTable()
         setupButtons()
+        refreshTable()
     }
 
     fun getRescueCases(): List<RescueCase> {

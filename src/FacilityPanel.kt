@@ -283,6 +283,7 @@ class FacilityPanel(
     init {
         setupTable()
         setupButtons()
+        refreshTable()
     }
 
     fun getFacilities(): List<Facility> {

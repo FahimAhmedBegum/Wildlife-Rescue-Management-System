@@ -1,12 +1,11 @@
+
 import javax.swing.*
 import javax.swing.table.DefaultTableModel
 import java.awt.*
 
-class ResourceAllocationPanel {
+class ResourceAllocationPanel(private val appData: AppData) {
 
     private val panel = JPanel()
-
-    private val allocations = mutableListOf<ResourceAllocation>()
 
     private val tableModel = DefaultTableModel(
         arrayOf(
@@ -73,8 +72,16 @@ class ResourceAllocationPanel {
 
         val facilityText = facilityField.text.trim()
         val facilityId = if (facilityText.isEmpty()) null else facilityText
-        val staffIds = staffField.text.split(",").map { it.trim() }.filter { it.isNotEmpty() }.toSet()
-        val equipmentIds = equipmentField.text.split(",").map { it.trim() }.filter { it.isNotEmpty() }.toSet()
+
+        val staffIds = staffField.text.split(",")
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .toSet()
+
+        val equipmentIds = equipmentField.text.split(",")
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .toSet()
 
         if (!validateAllocation(facilityId, staffIds, equipmentIds)) return
 
@@ -84,7 +91,7 @@ class ResourceAllocationPanel {
             facilityId
         )
 
-        allocations.add(allocation)
+        appData.resourceAllocations.add(allocation)
         refreshTable()
     }
 
@@ -99,7 +106,7 @@ class ResourceAllocationPanel {
             return
         }
 
-        val allocation = allocations[selectedRow]
+        val allocation = appData.resourceAllocations[selectedRow]
 
         val formPanel = JPanel(GridLayout(0, 2, 5, 5))
 
@@ -128,12 +135,20 @@ class ResourceAllocationPanel {
 
         val facilityText = facilityField.text.trim()
         val facilityId = if (facilityText.isEmpty()) null else facilityText
-        val staffIds = staffField.text.split(",").map { it.trim() }.filter { it.isNotEmpty() }.toSet()
-        val equipmentIds = equipmentField.text.split(",").map { it.trim() }.filter { it.isNotEmpty() }.toSet()
+
+        val staffIds = staffField.text.split(",")
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .toSet()
+
+        val equipmentIds = equipmentField.text.split(",")
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .toSet()
 
         if (!validateAllocation(facilityId, staffIds, equipmentIds)) return
 
-        allocations[selectedRow] = ResourceAllocation(
+        appData.resourceAllocations[selectedRow] = ResourceAllocation(
             staffIds,
             equipmentIds,
             facilityId
@@ -161,7 +176,7 @@ class ResourceAllocationPanel {
         )
 
         if (confirmation == JOptionPane.YES_OPTION) {
-            allocations.removeAt(selectedRow)
+            appData.resourceAllocations.removeAt(selectedRow)
             refreshTable()
         }
     }
@@ -191,7 +206,7 @@ class ResourceAllocationPanel {
 
         tableModel.setRowCount(0)
 
-        for (allocation in allocations) {
+        for (allocation in appData.resourceAllocations) {
             tableModel.addRow(
                 arrayOf<Any>(
                     allocation.facilityId ?: "None",
@@ -205,14 +220,16 @@ class ResourceAllocationPanel {
     init {
         setupTable()
         setupButtons()
+        refreshTable()
     }
 
     fun addMatchedAllocation(allocation: ResourceAllocation) {
-        allocations.add(allocation)
+        appData.resourceAllocations.add(allocation)
         refreshTable()
     }
 
     fun getPanel(): JPanel {
+        refreshTable()
         return panel
     }
 }

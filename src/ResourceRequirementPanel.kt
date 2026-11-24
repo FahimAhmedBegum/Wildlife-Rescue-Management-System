@@ -375,6 +375,7 @@ class ResourceRequirementPanel(
     init {
         setupTable()
         setupButtons()
+        refreshTable()
     }
 
     fun getPanel(): JPanel {
