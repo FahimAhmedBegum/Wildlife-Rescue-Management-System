@@ -296,7 +296,7 @@ class RescueCasePanel(
         return true
     }
 
-    private fun refreshTable() {
+     fun refreshTable() {
 
         tableModel.setRowCount(0)
 
@@ -321,6 +321,7 @@ class RescueCasePanel(
     init {
         setupTable()
         setupButtons()
+        refreshTable()
     }
 
     fun getRescueCases(): List<RescueCase> {

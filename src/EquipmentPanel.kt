@@ -1,16 +1,15 @@
-
 import javax.swing.*
 import javax.swing.table.DefaultTableModel
 import java.awt.*
 import java.util.UUID
 
-class EquipmentPanel {
+class EquipmentPanel(
+    private val appData: AppData
+) {
 
-    fun getEquipment(): List<Equipment> = equipmentList.toList()
+    fun getEquipment(): List<Equipment> = appData.equipment.toList()
 
     private val panel = JPanel()
-
-    private val equipmentList = mutableListOf<Equipment>()
 
     private val tableModel = DefaultTableModel(
         arrayOf(
@@ -99,7 +98,7 @@ class EquipmentPanel {
             availability
         )
 
-        equipmentList.add(equipment)
+        appData.equipment.add(equipment)
         refreshTable()
     }
 
@@ -114,7 +113,7 @@ class EquipmentPanel {
             return
         }
 
-        val equipment = equipmentList[selectedRow]
+        val equipment = appData.equipment[selectedRow]
 
         val formPanel = JPanel(GridLayout(0, 2, 5, 5))
 
@@ -158,7 +157,7 @@ class EquipmentPanel {
 
         if (!validateEquipment(type, quantity, location)) return
 
-        equipmentList[selectedRow] = Equipment(
+        appData.equipment[selectedRow] = Equipment(
             equipment.equipmentId,
             type,
             quantity!!,
@@ -188,7 +187,7 @@ class EquipmentPanel {
         )
 
         if (confirmation == JOptionPane.YES_OPTION) {
-            equipmentList.removeAt(selectedRow)
+            appData.equipment.removeAt(selectedRow)
             refreshTable()
         }
     }
@@ -215,11 +214,11 @@ class EquipmentPanel {
         return true
     }
 
-    private fun refreshTable() {
+    fun refreshTable() {
 
         tableModel.setRowCount(0)
 
-        for (equipment in equipmentList) {
+        for (equipment in appData.equipment) {
             tableModel.addRow(
                 arrayOf<Any>(
                     equipment.equipmentId,
@@ -235,6 +234,7 @@ class EquipmentPanel {
     init {
         setupTable()
         setupButtons()
+        refreshTable()
     }
 
     fun getPanel(): JPanel {

@@ -1,5 +1,6 @@
 import javax.swing.*
 import java.awt.*
+import java.io.File
 
 class MainWindow {
 
@@ -8,11 +9,14 @@ class MainWindow {
     private val navigationPanel = JPanel()
     private val contentPanel = JPanel()
 
+    private val persistenceManager = PersistenceManager()
+    private val appData = persistenceManager.loadData()
+
     // Shared managers
-    private val rescueCasePanel = RescueCasePanel()
-    private val admissionManager = AnimalAdmissionManager()
-    private val facilityAllocationManager = FacilityAllocationManager()
-    private val careRequirementPanel = CareRequirementPanel(admissionManager)
+    private val rescueCasePanel = RescueCasePanel(appData)
+    private val admissionManager = AnimalAdmissionManager(appData)
+    private val facilityAllocationManager = FacilityAllocationManager(appData)
+    private val careRequirementPanel = CareRequirementPanel(appData, admissionManager)
 
     // Application panels
     private val animalPanel = AnimalPanel(
@@ -22,7 +26,7 @@ class MainWindow {
         careRequirementPanel
     )
 
-    private val facilityPanel = FacilityPanel(facilityAllocationManager)
+    private val facilityPanel = FacilityPanel(appData, facilityAllocationManager)
 
     private val animalFacilityAllocationPanel = AnimalFacilityAllocationPanel(
         admissionManager,
@@ -30,12 +34,12 @@ class MainWindow {
         facilityAllocationManager
     )
 
-    private val equipmentPanel = EquipmentPanel()
-    private val staffPanel = StaffPanel()
-    private val resourceAllocationPanel = ResourceAllocationPanel()
-    private val carePlanPanel = CarePlanPanel()
-    private val careActivityPanel = CareActivityPanel()
-    private val resourceRequirementPanel = ResourceRequirementPanel()
+    private val equipmentPanel = EquipmentPanel(appData)
+    private val staffPanel = StaffPanel(appData)
+    private val resourceAllocationPanel = ResourceAllocationPanel(appData)
+    private val carePlanPanel = CarePlanPanel(appData)
+    private val careActivityPanel = CareActivityPanel(appData)
+    private val resourceRequirementPanel = ResourceRequirementPanel(appData)
 
     // Task E: Scala Resource Matching Panel
     private val resourceMatchingPanel = ResourceMatchingPanel(
@@ -61,6 +65,8 @@ class MainWindow {
     private val resourceRequirementButton = JButton("Resource Requirements")
     private val careRequirementButton = JButton("Care Requirements")
     private val resourceMatchingButton = JButton("Resource Matching")
+    private val saveDataButton = JButton("Save Data")
+    private val loadDataButton = JButton("Load Data")
 
     private fun setupLayout() {
         navigationPanel.layout = GridLayout(0, 1, 5, 5)
@@ -77,6 +83,8 @@ class MainWindow {
         navigationPanel.add(resourceRequirementButton)
         navigationPanel.add(careRequirementButton)
         navigationPanel.add(resourceMatchingButton)
+        navigationPanel.add(saveDataButton)
+        navigationPanel.add(loadDataButton)
 
         contentPanel.layout = BorderLayout()
         contentPanel.add(
@@ -96,6 +104,67 @@ class MainWindow {
         contentPanel.repaint()
     }
 
+    private fun saveAllData() {
+        val saved = persistenceManager.saveData(appData)
+        if (saved) {
+            JOptionPane.showMessageDialog(frame, "Data saved successfully.")
+        } else {
+            JOptionPane.showMessageDialog(frame, "Failed to save data.")
+        }
+    }
+
+    private fun loadAllData() {
+        val file = File("wildlife_data.dat")
+        if (!file.exists()) {
+            rescueCasePanel.refreshTable()
+            facilityPanel.refreshTable()
+            equipmentPanel.refreshTable()
+            staffPanel.refreshTable()
+            resourceAllocationPanel.refreshTable()
+
+            JOptionPane.showMessageDialog(frame, "Data loaded successfully.")
+            JOptionPane.showMessageDialog(frame, "No saved data file found.")
+            return
+        }
+
+        val loadedData = persistenceManager.loadData()
+
+        appData.animals.clear()
+        appData.animals.addAll(loadedData.animals)
+
+        appData.rescueCases.clear()
+        appData.rescueCases.addAll(loadedData.rescueCases)
+
+        appData.facilities.clear()
+        appData.facilities.addAll(loadedData.facilities)
+
+        appData.equipment.clear()
+        appData.equipment.addAll(loadedData.equipment)
+
+        appData.staff.clear()
+        appData.staff.addAll(loadedData.staff)
+
+        appData.careRequirements.clear()
+        appData.careRequirements.addAll(loadedData.careRequirements)
+
+        appData.careActivities.clear()
+        appData.careActivities.addAll(loadedData.careActivities)
+
+        appData.carePlans.clear()
+        appData.carePlans.addAll(loadedData.carePlans)
+
+        appData.resourceRequirements.clear()
+        appData.resourceRequirements.addAll(loadedData.resourceRequirements)
+
+        appData.resourceAllocations.clear()
+        appData.resourceAllocations.addAll(loadedData.resourceAllocations)
+
+        appData.animalFacilityAllocations.clear()
+        appData.animalFacilityAllocations.putAll(loadedData.animalFacilityAllocations)
+
+        JOptionPane.showMessageDialog(frame, "Data loaded successfully.")
+    }
+
     private fun setupNavigation() {
         rescueCasesButton.addActionListener { showPanel(rescueCasePanel.getPanel()) }
         animalsButton.addActionListener { showPanel(animalPanel.getPanel()) }
@@ -109,6 +178,8 @@ class MainWindow {
         resourceRequirementButton.addActionListener { showPanel(resourceRequirementPanel.getPanel()) }
         careRequirementButton.addActionListener { showPanel(careRequirementPanel.getPanel()) }
         resourceMatchingButton.addActionListener { showPanel(resourceMatchingPanel.getPanel()) }
+        saveDataButton.addActionListener { saveAllData() }
+        loadDataButton.addActionListener { loadAllData() }
     }
 
     init {

@@ -262,7 +262,7 @@ class FacilityPanel(
         return true
     }
 
-    private fun refreshTable() {
+    fun refreshTable() {
 
         tableModel.setRowCount(0)
 
@@ -283,6 +283,7 @@ class FacilityPanel(
     init {
         setupTable()
         setupButtons()
+        refreshTable()
     }
 
     fun getFacilities(): List<Facility> {
