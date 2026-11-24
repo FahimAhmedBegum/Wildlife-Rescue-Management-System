@@ -1,11 +1,12 @@
+
 import javax.swing.*
 import javax.swing.table.DefaultTableModel
 import java.awt.*
 
-class StaffPanel(
-    private val appData: AppData
-) {
+class StaffPanel(private val appData: AppData) {
+
     fun getStaff(): List<Staff> = appData.staff.toList()
+
     private val panel = JPanel()
 
     private val tableModel = DefaultTableModel(
@@ -236,7 +237,7 @@ class StaffPanel(
         return true
     }
 
-    fun refreshTable() {
+    private fun refreshTable() {
         tableModel.setRowCount(0)
 
         for (staff in appData.staff) {
@@ -261,6 +262,7 @@ class StaffPanel(
     }
 
     fun getPanel(): JPanel {
+        refreshTable()
         return panel
     }
 }

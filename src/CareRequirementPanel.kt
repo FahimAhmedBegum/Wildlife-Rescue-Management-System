@@ -311,6 +311,7 @@ class CareRequirementPanel(
     init {
         setupTable()
         setupButtons()
+        refreshTable()
     }
 
     fun getRequirements(): List<CareRequirement> {

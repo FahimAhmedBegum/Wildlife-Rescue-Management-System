@@ -28,8 +28,7 @@ class ResourceMatchingPanel(
     )
 
     private val resultsTable = JTable(tableModel)
-    private var currentMatches: List<ResourceMatch> = emptyList()
-
+    private var currentMatches: kotlin.collections.List<ResourceMatch> = emptyList()
     private val findMatchesButton = JButton("Find Suitable Resources (Scala)")
     private val applyMatchButton = JButton("Apply Selected Match")
 
@@ -162,7 +161,6 @@ class ResourceMatchingPanel(
 
     init {
         setupLayout()
-
         findMatchesButton.addActionListener { findMatches() }
         applyMatchButton.addActionListener { applySelectedMatch() }
 

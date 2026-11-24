@@ -1,11 +1,10 @@
+
 import javax.swing.*
 import javax.swing.table.DefaultTableModel
 import java.awt.*
 import java.util.UUID
 
-class EquipmentPanel(
-    private val appData: AppData
-) {
+class EquipmentPanel(private val appData: AppData) {
 
     fun getEquipment(): List<Equipment> = appData.equipment.toList()
 
@@ -201,7 +200,7 @@ class EquipmentPanel(
         if (
             type.isEmpty() ||
             quantity == null ||
-            quantity < 0 ||
+            quantity <= 0 ||
             location.isEmpty()
         ) {
             JOptionPane.showMessageDialog(
@@ -214,7 +213,7 @@ class EquipmentPanel(
         return true
     }
 
-    fun refreshTable() {
+    private fun refreshTable() {
 
         tableModel.setRowCount(0)
 
@@ -238,6 +237,7 @@ class EquipmentPanel(
     }
 
     fun getPanel(): JPanel {
+        refreshTable()
         return panel
     }
 }

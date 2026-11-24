@@ -1,6 +1,8 @@
+
 import javax.swing.*
 import java.awt.*
-import java.io.File
+import java.awt.event.WindowAdapter
+import java.awt.event.WindowEvent
 
 class MainWindow {
 
@@ -9,6 +11,7 @@ class MainWindow {
     private val navigationPanel = JPanel()
     private val contentPanel = JPanel()
 
+    // Task D: Persistence
     private val persistenceManager = PersistenceManager()
     private val appData = persistenceManager.loadData()
 
@@ -26,7 +29,10 @@ class MainWindow {
         careRequirementPanel
     )
 
-    private val facilityPanel = FacilityPanel(appData, facilityAllocationManager)
+    private val facilityPanel = FacilityPanel(
+        appData,
+        facilityAllocationManager
+    )
 
     private val animalFacilityAllocationPanel = AnimalFacilityAllocationPanel(
         admissionManager,
@@ -37,6 +43,7 @@ class MainWindow {
     private val equipmentPanel = EquipmentPanel(appData)
     private val staffPanel = StaffPanel(appData)
     private val resourceAllocationPanel = ResourceAllocationPanel(appData)
+
     private val carePlanPanel = CarePlanPanel(appData)
     private val careActivityPanel = CareActivityPanel(appData)
     private val resourceRequirementPanel = ResourceRequirementPanel(appData)
@@ -65,10 +72,9 @@ class MainWindow {
     private val resourceRequirementButton = JButton("Resource Requirements")
     private val careRequirementButton = JButton("Care Requirements")
     private val resourceMatchingButton = JButton("Resource Matching")
-    private val saveDataButton = JButton("Save Data")
-    private val loadDataButton = JButton("Load Data")
 
     private fun setupLayout() {
+
         navigationPanel.layout = GridLayout(0, 1, 5, 5)
 
         navigationPanel.add(rescueCasesButton)
@@ -83,12 +89,13 @@ class MainWindow {
         navigationPanel.add(resourceRequirementButton)
         navigationPanel.add(careRequirementButton)
         navigationPanel.add(resourceMatchingButton)
-        navigationPanel.add(saveDataButton)
-        navigationPanel.add(loadDataButton)
 
         contentPanel.layout = BorderLayout()
         contentPanel.add(
-            JLabel("Welcome to Wildlife Rescue Management System", SwingConstants.CENTER),
+            JLabel(
+                "Welcome to Wildlife Rescue Management System",
+                SwingConstants.CENTER
+            ),
             BorderLayout.CENTER
         )
 
@@ -104,91 +111,98 @@ class MainWindow {
         contentPanel.repaint()
     }
 
-    private fun saveAllData() {
-        val saved = persistenceManager.saveData(appData)
-        if (saved) {
-            JOptionPane.showMessageDialog(frame, "Data saved successfully.")
-        } else {
-            JOptionPane.showMessageDialog(frame, "Failed to save data.")
-        }
-    }
-
-    private fun loadAllData() {
-        val file = File("wildlife_data.dat")
-        if (!file.exists()) {
-            rescueCasePanel.refreshTable()
-            facilityPanel.refreshTable()
-            equipmentPanel.refreshTable()
-            staffPanel.refreshTable()
-            resourceAllocationPanel.refreshTable()
-
-            JOptionPane.showMessageDialog(frame, "Data loaded successfully.")
-            JOptionPane.showMessageDialog(frame, "No saved data file found.")
-            return
-        }
-
-        val loadedData = persistenceManager.loadData()
-
-        appData.animals.clear()
-        appData.animals.addAll(loadedData.animals)
-
-        appData.rescueCases.clear()
-        appData.rescueCases.addAll(loadedData.rescueCases)
-
-        appData.facilities.clear()
-        appData.facilities.addAll(loadedData.facilities)
-
-        appData.equipment.clear()
-        appData.equipment.addAll(loadedData.equipment)
-
-        appData.staff.clear()
-        appData.staff.addAll(loadedData.staff)
-
-        appData.careRequirements.clear()
-        appData.careRequirements.addAll(loadedData.careRequirements)
-
-        appData.careActivities.clear()
-        appData.careActivities.addAll(loadedData.careActivities)
-
-        appData.carePlans.clear()
-        appData.carePlans.addAll(loadedData.carePlans)
-
-        appData.resourceRequirements.clear()
-        appData.resourceRequirements.addAll(loadedData.resourceRequirements)
-
-        appData.resourceAllocations.clear()
-        appData.resourceAllocations.addAll(loadedData.resourceAllocations)
-
-        appData.animalFacilityAllocations.clear()
-        appData.animalFacilityAllocations.putAll(loadedData.animalFacilityAllocations)
-
-        JOptionPane.showMessageDialog(frame, "Data loaded successfully.")
-    }
-
     private fun setupNavigation() {
-        rescueCasesButton.addActionListener { showPanel(rescueCasePanel.getPanel()) }
-        animalsButton.addActionListener { showPanel(animalPanel.getPanel()) }
-        facilitiesButton.addActionListener { showPanel(facilityPanel.getPanel()) }
-        equipmentButton.addActionListener { showPanel(equipmentPanel.getPanel()) }
-        staffButton.addActionListener { showPanel(staffPanel.getPanel()) }
-        allocationsButton.addActionListener { showPanel(resourceAllocationPanel.getPanel()) }
-        animalFacilityAllocationButton.addActionListener { showPanel(animalFacilityAllocationPanel.getPanel()) }
-        carePlanButton.addActionListener { showPanel(carePlanPanel.getPanel()) }
-        careActivityButton.addActionListener { showPanel(careActivityPanel.getPanel()) }
-        resourceRequirementButton.addActionListener { showPanel(resourceRequirementPanel.getPanel()) }
-        careRequirementButton.addActionListener { showPanel(careRequirementPanel.getPanel()) }
-        resourceMatchingButton.addActionListener { showPanel(resourceMatchingPanel.getPanel()) }
-        saveDataButton.addActionListener { saveAllData() }
-        loadDataButton.addActionListener { loadAllData() }
+
+        rescueCasesButton.addActionListener {
+            showPanel(rescueCasePanel.getPanel())
+        }
+
+        animalsButton.addActionListener {
+            showPanel(animalPanel.getPanel())
+        }
+
+        facilitiesButton.addActionListener {
+            showPanel(facilityPanel.getPanel())
+        }
+
+        equipmentButton.addActionListener {
+            showPanel(equipmentPanel.getPanel())
+        }
+
+        staffButton.addActionListener {
+            showPanel(staffPanel.getPanel())
+        }
+
+        allocationsButton.addActionListener {
+            showPanel(resourceAllocationPanel.getPanel())
+        }
+
+        animalFacilityAllocationButton.addActionListener {
+            showPanel(animalFacilityAllocationPanel.getPanel())
+        }
+
+        carePlanButton.addActionListener {
+            showPanel(carePlanPanel.getPanel())
+        }
+
+        careActivityButton.addActionListener {
+            showPanel(careActivityPanel.getPanel())
+        }
+
+        resourceRequirementButton.addActionListener {
+            showPanel(resourceRequirementPanel.getPanel())
+        }
+
+        careRequirementButton.addActionListener {
+            showPanel(careRequirementPanel.getPanel())
+        }
+
+        resourceMatchingButton.addActionListener {
+            showPanel(resourceMatchingPanel.getPanel())
+        }
+    }
+
+    // Task D: Save data when the application closes
+    private fun setupPersistence() {
+
+        frame.defaultCloseOperation = JFrame.DO_NOTHING_ON_CLOSE
+
+        frame.addWindowListener(object : WindowAdapter() {
+
+            override fun windowClosing(e: WindowEvent) {
+
+                val saved = persistenceManager.saveData(appData)
+
+                if (saved) {
+
+                    JOptionPane.showMessageDialog(
+                        frame,
+                        "Application data saved successfully."
+                    )
+
+                    frame.dispose()
+
+                } else {
+
+                    JOptionPane.showMessageDialog(
+                        frame,
+                        "Data could not be saved. Please try closing again.",
+                        "Save Error",
+                        JOptionPane.ERROR_MESSAGE
+                    )
+                }
+            }
+        })
     }
 
     init {
-        frame.defaultCloseOperation = JFrame.EXIT_ON_CLOSE
+
         frame.setSize(1000, 650)
         frame.setLocationRelativeTo(null)
 
         setupLayout()
         setupNavigation()
+        setupPersistence()
 
         frame.isVisible = true
     }

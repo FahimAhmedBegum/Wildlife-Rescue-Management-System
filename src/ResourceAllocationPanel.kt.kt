@@ -1,10 +1,9 @@
+
 import javax.swing.*
 import javax.swing.table.DefaultTableModel
 import java.awt.*
 
-class ResourceAllocationPanel(
-    private val appData: AppData
-) {
+class ResourceAllocationPanel(private val appData: AppData) {
 
     private val panel = JPanel()
 
@@ -73,8 +72,16 @@ class ResourceAllocationPanel(
 
         val facilityText = facilityField.text.trim()
         val facilityId = if (facilityText.isEmpty()) null else facilityText
-        val staffIds = staffField.text.split(",").map { it.trim() }.filter { it.isNotEmpty() }.toSet()
-        val equipmentIds = equipmentField.text.split(",").map { it.trim() }.filter { it.isNotEmpty() }.toSet()
+
+        val staffIds = staffField.text.split(",")
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .toSet()
+
+        val equipmentIds = equipmentField.text.split(",")
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .toSet()
 
         if (!validateAllocation(facilityId, staffIds, equipmentIds)) return
 
@@ -128,8 +135,16 @@ class ResourceAllocationPanel(
 
         val facilityText = facilityField.text.trim()
         val facilityId = if (facilityText.isEmpty()) null else facilityText
-        val staffIds = staffField.text.split(",").map { it.trim() }.filter { it.isNotEmpty() }.toSet()
-        val equipmentIds = equipmentField.text.split(",").map { it.trim() }.filter { it.isNotEmpty() }.toSet()
+
+        val staffIds = staffField.text.split(",")
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .toSet()
+
+        val equipmentIds = equipmentField.text.split(",")
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .toSet()
 
         if (!validateAllocation(facilityId, staffIds, equipmentIds)) return
 
@@ -187,7 +202,7 @@ class ResourceAllocationPanel(
         return true
     }
 
-    fun refreshTable() {
+    private fun refreshTable() {
 
         tableModel.setRowCount(0)
 
@@ -214,6 +229,7 @@ class ResourceAllocationPanel(
     }
 
     fun getPanel(): JPanel {
+        refreshTable()
         return panel
     }
 }
