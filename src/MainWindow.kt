@@ -210,6 +210,34 @@ class MainWindow {
 
 fun main() {
     SwingUtilities.invokeLater {
-        MainWindow()
+
+        try {
+
+            MainWindow()
+
+        } catch (e: DataLoadException) {
+
+            e.printStackTrace()
+
+            JOptionPane.showMessageDialog(
+                null,
+                "Unable to load saved application data.\n" +
+                        "The save file may be damaged or incompatible.\n" +
+                        "Your existing saved data has not been overwritten.",
+                "Data Loading Error",
+                JOptionPane.ERROR_MESSAGE
+            )
+
+        } catch (e: Exception) {
+
+            e.printStackTrace()
+
+            JOptionPane.showMessageDialog(
+                null,
+                "An unexpected error occurred while starting the application.",
+                "Startup Error",
+                JOptionPane.ERROR_MESSAGE
+            )
+        }
     }
 }

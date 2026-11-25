@@ -1,5 +1,8 @@
 
 import java.io.File
+import java.time.Duration
+import java.time.LocalDate
+import java.time.LocalDateTime
 
 object PersistenceTest {
 
@@ -11,25 +14,29 @@ object PersistenceTest {
 
         val appData = AppData()
 
-        // Sample rescue case
-        appData.rescueCases.add(
-            RescueCase(
-                "A01",
-                "25/11/2026",
-                "London",
-                "Fox",
-                1,
-                "Injured leg",
-                "Requires treatment",
-                listOf("Medication"),
-                "Open",
-                "Found in a garden"
-            )
-        )
+        val admissionManager = AnimalAdmissionManager(appData)
+        val allocationManager = FacilityAllocationManager(appData)
 
-        // Sample animal
-        appData.animals.add(
-            Animal(
+        try {
+
+            // Sample rescue case
+            appData.rescueCases.add(
+                RescueCase(
+                    "A01",
+                    "25/11/2026",
+                    "London",
+                    "Fox",
+                    1,
+                    "Injured leg",
+                    "Requires treatment",
+                    listOf("Medication"),
+                    "Open",
+                    "Found in a garden"
+                )
+            )
+
+            // Sample animal
+            val animal = Animal(
                 "B01",
                 "A01",
                 "Fox",
@@ -37,52 +44,155 @@ object PersistenceTest {
                 listOf("Medication"),
                 "In Rehabilitation"
             )
-        )
 
-        // Sample facility
-        appData.facilities.add(
-            Facility(
-                "C01",
-                "Rehabilitation Centre",
-                "London",
-                10,
-                listOf("Fox"),
-                listOf("Enclosure")
+            check(
+                admissionManager.registerAnimal(
+                    animal,
+                    appData.rescueCases
+                )
             )
-        )
 
-        // Sample equipment
-        appData.equipment.add(
-            Equipment(
-                "D01",
+            // Sample facility
+            appData.facilities.add(
+                Facility(
+                    "C01",
+                    "Rehabilitation Centre",
+                    "London",
+                    10,
+                    listOf("Fox"),
+                    listOf("Enclosure")
+                )
+            )
+
+            // Sample equipment
+            appData.equipment.add(
+                Equipment(
+                    "D01",
+                    "Animal Carrier",
+                    5,
+                    "London",
+                    true
+                )
+            )
+
+            // Sample staff member
+            appData.staff.add(
+                Staff(
+                    "E01",
+                    "Test Staff",
+                    "Veterinarian",
+                    listOf("Animal Care"),
+                    listOf("Veterinary Medicine")
+                )
+            )
+
+            // Sample animal allocation
+            check(
+                allocationManager.assignAnimal(
+                    "B01",
+                    "C01",
+                    appData.animals,
+                    appData.facilities
+                )
+            )
+
+            // Sample care requirement
+            appData.careRequirements.add(
+                CareRequirement(
+                    "F01",
+                    "Fox",
+                    "Enclosure",
+                    5,
+                    true,
+                    listOf("Animal Carrier"),
+                    listOf("Animal Care")
+                )
+            )
+
+            // Sample resource requirements
+            val facilityRequirement = FacilityRequirement(
+                "Enclosure",
+                1,
+                "Fox",
+                "Suitable enclosure"
+            )
+
+            val equipmentRequirement = EquipmentRequirement(
                 "Animal Carrier",
-                5,
-                "London",
-                true
+                1,
+                "Safe animal transport"
             )
-        )
 
-        // Sample staff member
-        appData.staff.add(
-            Staff(
-                "E01",
-                "Test Staff",
+            val staffRequirement = StaffRequirement(
                 "Veterinarian",
-                listOf("Animal Care"),
-                listOf("Veterinary Medicine")
+                setOf("Animal Care"),
+                1,
+                "Medical treatment"
             )
-        )
 
-        // Sample animal allocation
-        appData.animalFacilityAllocations["B01"] = "C01"
+            appData.resourceRequirements.add(facilityRequirement)
+            appData.resourceRequirements.add(equipmentRequirement)
+            appData.resourceRequirements.add(staffRequirement)
 
-        try {
+            // Sample resource allocation
+            val allocation = ResourceAllocation(
+                setOf("E01"),
+                setOf("D01"),
+                "C01"
+            )
 
+            appData.resourceAllocations.add(allocation)
+
+            // Sample care activity
+            val startTime = LocalDateTime.of(
+                2026, 11, 25, 10, 0
+            )
+
+            val activity = CareActivity(
+                id = "G01",
+                animalId = "B01",
+                name = "Medication",
+                type = CareActivityType.MEDICATION,
+                duration = Duration.ofMinutes(30),
+                permittedWindow = TimeWindow(
+                    startTime,
+                    startTime.plusHours(2)
+                ),
+                resourceRequirements = listOf(
+                    facilityRequirement,
+                    equipmentRequirement,
+                    staffRequirement
+                ),
+                status = CareActivityStatus.SCHEDULED
+            )
+
+            appData.careActivities.add(activity)
+
+            // Sample scheduled activity
+            val scheduledActivity = ScheduledCareActivity(
+                activity,
+                startTime,
+                allocation
+            )
+
+            // Sample care plan
+            val carePlan = CarePlan(
+                "H01",
+                LocalDate.of(2026, 11, 25),
+                setOf("B01"),
+                listOf(scheduledActivity),
+                CarePlanStatus.GENERATED
+            )
+
+            appData.carePlans.add(carePlan)
+
+            // Save application data
             val saved = persistenceManager.saveData(appData)
 
             check(saved) { "Save test failed" }
             println("Save test passed")
 
+            // Load application data
             val loadedData = PersistenceManager(
                 testFile.absolutePath
             ).loadData()
@@ -108,7 +218,42 @@ object PersistenceTest {
             )
             println("Animal allocation test passed")
 
-            check(loadedData == appData)
+            check(
+                loadedData.careRequirements ==
+                        appData.careRequirements
+            )
+            println("Care requirement test passed")
+
+            check(
+                loadedData.resourceRequirements ==
+                        appData.resourceRequirements
+            )
+            println("Resource requirement test passed")
+
+            check(
+                loadedData.resourceAllocations ==
+                        appData.resourceAllocations
+            )
+            println("Resource allocation test passed")
+
+            check(
+                loadedData.careActivities ==
+                        appData.careActivities
+            )
+            println("Care activity test passed")
+
+            // Compare care plan properties
+            check(loadedData.carePlans.size == 1)
+
+            val loadedCarePlan = loadedData.carePlans.first()
+
+            check(loadedCarePlan.id == carePlan.id)
+            check(loadedCarePlan.planDate == carePlan.planDate)
+            check(loadedCarePlan.animalIds == carePlan.animalIds)
+            check(loadedCarePlan.activities == carePlan.activities)
+            check(loadedCarePlan.status == carePlan.status)
+
+            println("Care plan test passed")
 
             println("All persistence tests passed")
 
