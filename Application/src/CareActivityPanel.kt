@@ -1,3 +1,4 @@
+
 import javax.swing.*
 import javax.swing.table.DefaultTableModel
 import java.awt.*
@@ -150,12 +151,14 @@ class CareActivityPanel(
 
             val animalId = (form[1] as JTextField).text.trim()
             val name = (form[2] as JTextField).text.trim()
-            val type = form[3] as CareActivityType
+            val type = (form[3] as JComboBox<*>).selectedItem as CareActivityType
             val duration = (form[4] as JTextField).text.trim().toLongOrNull()
+
             val earliestStart = LocalDateTime.parse(
                 (form[5] as JTextField).text.trim(),
                 dateFormatter
             )
+
             val latestFinish = LocalDateTime.parse(
                 (form[6] as JTextField).text.trim(),
                 dateFormatter
@@ -168,7 +171,7 @@ class CareActivityPanel(
                 .toSet()
 
             val notes = (form[8] as JTextField).text.trim()
-            val status = form[9] as CareActivityStatus
+            val status = (form[9] as JComboBox<*>).selectedItem as CareActivityStatus
 
             if (!validateActivity(animalId, name, duration)) return
 
@@ -228,12 +231,14 @@ class CareActivityPanel(
 
             val animalId = (form[1] as JTextField).text.trim()
             val name = (form[2] as JTextField).text.trim()
-            val type = form[3] as CareActivityType
+            val type = (form[3] as JComboBox<*>).selectedItem as CareActivityType
             val duration = (form[4] as JTextField).text.trim().toLongOrNull()
+
             val earliestStart = LocalDateTime.parse(
                 (form[5] as JTextField).text.trim(),
                 dateFormatter
             )
+
             val latestFinish = LocalDateTime.parse(
                 (form[6] as JTextField).text.trim(),
                 dateFormatter
@@ -246,7 +251,7 @@ class CareActivityPanel(
                 .toSet()
 
             val notes = (form[8] as JTextField).text.trim()
-            val status = form[9] as CareActivityStatus
+            val status = (form[9] as JComboBox<*>).selectedItem as CareActivityStatus
 
             if (!validateActivity(animalId, name, duration)) return
 
