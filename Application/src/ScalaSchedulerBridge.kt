@@ -40,13 +40,86 @@ object ScalaSchedulerBridge {
         val schedulerClass = Class.forName("CarePlanGenerator$")
         val scheduler = schedulerClass.getField("MODULE$").get(null)
 
+
+// Convert each ScalaInput into the six-element Scala tuple
+// expected by CarePlanGenerator.generateSchedule().
+
+        val tupleActivities: List<
+                scala.Tuple6<
+                        String,
+                        LocalDateTime,
+                        LocalDateTime,
+                        java.time.Duration,
+                        scala.collection.immutable.Set<String>,
+                        scala.collection.immutable.Set<String>
+                        >
+                > = scalaActivities.map { activity ->
+
+            val resources: scala.collection.immutable.Set<String> =
+                scala.jdk.javaapi.CollectionConverters
+                    .asScala(activity.resources)
+                    .toSet()
+
+            val prerequisites: scala.collection.immutable.Set<String> =
+                scala.jdk.javaapi.CollectionConverters
+                    .asScala(activity.prerequisites)
+                    .toSet()
+
+            scala.Tuple6(
+                activity.id,
+                activity.earliest,
+                activity.latest,
+                activity.duration,
+                resources,
+                prerequisites
+            )
+        }
+
+
+// Convert the tuples into a Scala immutable List.
         val scalaList = scala.collection.immutable.List.from(
-            scala.jdk.javaapi.CollectionConverters.asScala(scalaActivities)
+            scala.jdk.javaapi.CollectionConverters.asScala(tupleActivities)
         )
 
-        // A typed adapter is still needed because ScalaInput is
-        // not the tuple type expected by generateSchedule.
-        TODO("Add typed Scala adapter for scheduler invocation")
+// Find the generateSchedule method.
+        val method = schedulerClass.methods.first {
+            it.name == "generateSchedule" && it.parameterCount == 2
+        }
+
+// Invoke the original Scala scheduling algorithm.
+        @Suppress("UNCHECKED_CAST")
+        val generated = method.invoke(
+            scheduler,
+            scalaList,
+            15L
+        ) as scala.collection.immutable.List<
+                scala.Tuple3<String, LocalDateTime, LocalDateTime>
+                >
+
+// Convert the generated Scala schedule into Kotlin objects.
+        val result = mutableListOf<ScheduledCareActivity>()
+
+        val activityMap = activities.associateBy { it.id }
+        val iterator = generated.iterator()
+
+        while (iterator.hasNext()) {
+
+            val scheduled = iterator.next()
+
+            val activity = activityMap.getValue(scheduled._1())
+            val allocation = allocations.getValue(activity.id)
+
+            result.add(
+                ScheduledCareActivity(
+                    activity = activity,
+                    startTime = scheduled._2(),
+                    allocation = allocation
+                )
+            )
+        }
+
+        return result.sortedBy { it.startTime }
+
     }
 
     private data class ScalaInput(
